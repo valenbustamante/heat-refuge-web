@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Heat Refuge Lab</title>
+  <meta name="description" content="An interactive research exhibit on how people judge urban places as refuges from extreme heat, using 451 rated street-level photographs.">
+  <meta name="theme-color" content="#F8F5EF">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23C94E20'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <a class="skip" href="#app">Skip to content</a>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="#/study">
+        <b>Heat Refuge Lab</b>
+        <span>ARI 410/510 · Machine Learning</span>
+      </a>
+      <nav class="nav" aria-label="Pages">
+        <a href="#/study" data-route="study">The Study</a>
+        <a href="#/experiment" data-route="experiment">Experiment</a>
+        <a href="#/results" data-route="results">Results</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="app" class="wrap" tabindex="-1">
+    <p class="muted" style="padding:3rem 0">Loading the study data…</p>
+    <noscript><p>This exhibit needs JavaScript to load its data and charts.</p></noscript>
+  </main>
+
+  <footer>
+    <div class="wrap" id="footer"></div>
+  </footer>
+
+  <script src="assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,3014 @@
+{
+ "generated": "2026-12-05",
+ "classes": [
+  "Poor/Limited",
+  "Moderate",
+  "Good/Excellent"
+ ],
+ "raw_labels": [
+  "Poor",
+  "Limited",
+  "Moderate",
+  "Good",
+  "Excellent"
+ ],
+ "merge": {
+  "Poor": "Poor/Limited",
+  "Limited": "Poor/Limited",
+  "Moderate": "Moderate",
+  "Good": "Good/Excellent",
+  "Excellent": "Good/Excellent"
+ },
+ "dataset": {
+  "photos": 451,
+  "ratings": 2255,
+  "cities": 33,
+  "class_counts": {
+   "Poor/Limited": 308,
+   "Moderate": 114,
+   "Good/Excellent": 29
+  },
+  "class_by_split": {
+   "train": {
+    "Poor/Limited": 199,
+    "Moderate": 74,
+    "Good/Excellent": 19
+   },
+   "validation": {
+    "Poor/Limited": 47,
+    "Moderate": 17,
+    "Good/Excellent": 4
+   },
+   "test": {
+    "Poor/Limited": 62,
+    "Moderate": 23,
+    "Good/Excellent": 6
+   }
+  },
+  "vote_patterns": [
+   {
+    "pattern": "5–0–0",
+    "count": 112,
+    "tie": false
+   },
+   {
+    "pattern": "4–1–0",
+    "count": 124,
+    "tie": false
+   },
+   {
+    "pattern": "3–2–0",
+    "count": 80,
+    "tie": false
+   },
+   {
+    "pattern": "3–1–1",
+    "count": 62,
+    "tie": false
+   },
+   {
+    "pattern": "2–2–1",
+    "count": 73,
+    "tie": true
+   }
+  ]
+ },
+ "agreement": {
+  "five": {
+   "exact": 0.34855875831485583,
+   "kappa": 0.1034794554507697,
+   "alpha": 0.3040975881777247
+  },
+  "three": {
+   "exact": 0.5578713968957872,
+   "kappa": 0.161640640964639,
+   "alpha": 0.2506545151501609
+  }
+ },
+ "hard": {
+  "test_n": 91,
+  "models": [
+   {
+    "key": "majority",
+    "name": "Majority-class baseline",
+    "kind": "baseline",
+    "macro_f1": 0.2701525054466231,
+    "accuracy": 0.6813186813186813,
+    "ordinal_mae": 0.38461538461538464
+   },
+   {
+    "key": "forest",
+    "name": "Balanced random forest",
+    "kind": "model",
+    "input": "Visual measurements",
+    "macro_f1": 0.5734574988306331,
+    "accuracy": 0.7472527472527473,
+    "ordinal_mae": 0.25274725274725274,
+    "confusion_matrix": [
+     [
+      58,
+      4,
+      0
+     ],
+     [
+      14,
+      8,
+      1
+     ],
+     [
+      0,
+      4,
+      2
+     ]
+    ],
+    "good_excellent_found": 2,
+    "good_excellent_total": 6
+   },
+   {
+    "key": "distilled",
+    "name": "Distilled ResNet50",
+    "kind": "model",
+    "input": "Direct image analysis",
+    "macro_f1": 0.5148008911166806,
+    "accuracy": 0.7472527472527473,
+    "ordinal_mae": 0.26373626373626374,
+    "confusion_matrix": [
+     [
+      58,
+      4,
+      0
+     ],
+     [
+      12,
+      9,
+      2
+     ],
+     [
+      1,
+      4,
+      1
+     ]
+    ],
+    "good_excellent_found": 1,
+    "good_excellent_total": 6
+   }
+  ],
+  "confusion": {
+   "forest": [
+    [
+     58,
+     4,
+     0
+    ],
+    [
+     14,
+     8,
+     1
+    ],
+    [
+     0,
+     4,
+     2
+    ]
+   ],
+   "distilled": [
+    [
+     58,
+     4,
+     0
+    ],
+    [
+     12,
+     9,
+     2
+    ],
+    [
+     1,
+     4,
+     1
+    ]
+   ]
+  }
+ },
+ "soft": {
+  "models": [
+   {
+    "name": "Constant training distribution",
+    "kind": "baseline",
+    "js": 0.149201420120453,
+    "cross_entropy": 0.9009911008211332,
+    "entropy_mae": 0.37110052239862634,
+    "entropy_spearman": null
+   },
+   {
+    "name": "Soft visual (12 fractions)",
+    "kind": "model",
+    "js": 0.11356863373808107,
+    "cross_entropy": 0.8330229609275115,
+    "entropy_mae": 0.30795493369446914,
+    "entropy_spearman": 0.3985072025972312
+   },
+   {
+    "name": "Soft spatial (ResNet50)",
+    "kind": "model",
+    "js": 0.126553036151484,
+    "cross_entropy": 1.0133828111262277,
+    "entropy_mae": 0.2700202893090232,
+    "entropy_spearman": 0.49523415647167557
+   }
+  ]
+ },
+ "photos": [
+  {
+   "id": "1-AXcy_qKtJS13WuPrtFEc06hfoEZsMzZ",
+   "title": "Street with parked cars",
+   "city": "Bucharest",
+   "scene": "street",
+   "source": "kartaview",
+   "split": "train",
+   "votes": [
+    "Limited",
+    "Limited",
+    "Moderate",
+    "Good",
+    "Good"
+   ],
+   "counts": [
+    2,
+    1,
+    2
+   ],
+   "label": "Moderate",
+   "tied": true,
+   "credit": {
+    "attribution": "© Grab and KartaView Contributors",
+    "license": "CC-BY-SA-4.0",
+    "url": "https://api.openstreetcam.org/2.0/photo/954350"
+   },
+   "image": "photos/kartaview_954350.jpg",
+   "thumb": "photos/kartaview_954350_t.jpg",
+   "ratio": 1.3389,
+   "pred": {
+    "visual": {
+     "label": "Moderate",
+     "scores": [
+      0.3394,
+      0.6606,
+      0.0
+     ],
+     "soft": [
+      0.7835,
+      0.1642,
+      0.0523
+     ],
+     "features": {
+      "frac_tree": 0.0129,
+      "frac_vegetation": 0.0,
+      "frac_open_sky": 0.1242,
+      "frac_street": 0.2631,
+      "frac_sidewalk": 0.0326,
+      "frac_building": 0.3703,
+      "frac_vehicle": 0.1662,
+      "frac_urban_furniture": 0.0,
+      "frac_shade_structure": 0.007,
+      "frac_water": 0.0,
+      "sky_blue": 0.228,
+      "ground_shadow": 0.068
+     }
+    },
+    "image": {
+     "label": "Poor/Limited",
+     "raw_scores": [
+      0.5054,
+      0.3619,
+      0.1327
+     ],
+     "soft": [
+      0.3001,
+      0.4,
+      0.3
+     ]
+    }
+   }
+  },
+  {
+   "id": "12H5sLa2pejbMGfKlQsQ_LW9XM5fLC6Eh",
+   "title": "Brick building",
+   "city": "Detroit",
+   "scene": "park",
+   "source": "wikimedia",
+   "split": "train",
+   "votes": [
+    "Limited",
+    "Poor",
+    "Limited",
+    "Poor",
+    "Limited"
+   ],
+   "counts": [
+    5,
+    0,
+    0
+   ],
+   "label": "Poor/Limited",
+   "tied": false,
+   "credit": {
+    "attribution": "Copystar",
+    "license": "CC0",
+    "url": "https://commons.wikimedia.org/wiki/File:Ron_W._Ianni_Faculty_of_Law_Building,_University_of_Windsor,_from_University_Avenue_02.jpg"
+   },
+   "image": "photos/wikimedia_193249237.jpg",
+   "thumb": "photos/wikimedia_193249237_t.jpg",
+   "ratio": 1.3333,
+   "pred": {
+    "visual": {
+     "label": "Poor/Limited",
+     "scores": [
+      0.7281,
+      0.2602,
+      0.0117
+     ],
+     "soft": [
+      0.6325,
+      0.2198,
+      0.1477
+     ],
+     "features": {
+      "frac_tree": 0.2551,
+      "frac_vegetation": 0.108,
+      "frac_open_sky": 0.1049,
+      "frac_street": 0.0,
+      "frac_sidewalk": 0.0,
+      "frac_building": 0.532,
+      "frac_vehicle": 0.0,
+      "frac_urban_furniture": 0.0,
+      "frac_shade_structure": 0.0,
+      "frac_water": 0.0,
+      "sky_blue": 0.189,
+      "ground_shadow": null
+     }
+    },
+    "image": {
+     "label": "Poor/Limited",
+     "raw_scores": [
+      0.6597,
+      0.28,
+      0.0602
+     ],
+     "soft": [
+      0.9999,
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  {
+   "id": "16Jfhoo34qxKmrCxJ-YqNuesiqtgJnjv2",
+   "title": "Plaza with people",
+   "city": "Cairo",
+   "scene": "plaza",
+   "source": "wikimedia",
+   "split": "train",
+   "votes": [
+    "Moderate",
+    "Good",
+    "Limited",
+    "Limited",
+    "Good"
+   ],
+   "counts": [
+    2,
+    1,
+    2
+   ],
+   "label": "Moderate",
+   "tied": true,
+   "credit": {
+    "attribution": "رجب اسماعيل حامد",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Elmo3z_street.jpg"
+   },
+   "image": "photos/wikimedia_62911959.jpg",
+   "thumb": "photos/wikimedia_62911959_t.jpg",
+   "ratio": 1.3333,
+   "pred": {
+    "visual": {
+     "label": "Moderate",
+     "scores": [
+      0.2816,
+      0.6299,
+      0.0885
+     ],
+     "soft": [
+      0.6358,
+      0.2304,
+      0.1338
+     ],
+     "features": {
+      "frac_tree": 0.0,
+      "frac_vegetation": 0.0,
+      "frac_open_sky": 0.0954,
+      "frac_street": 0.1892,
+      "frac_sidewalk": 0.0212,
+      "frac_building": 0.5772,
+      "frac_vehicle": 0.0,
+      "frac_urban_furniture": 0.0,
+      "frac_shade_structure": 0.0,
+      "frac_water": 0.0,
+      "sky_blue": -0.01,
+      "ground_shadow": 0.074
+     }
+    },
+    "image": {
+     "label": "Moderate",
+     "raw_scores": [
+      0.3805,
+      0.3919,
+      0.2276
+     ],
+     "soft": [
+      0.3001,
+      0.4,
+      0.3
+     ]
+    }
+   }
+  },
+  {
+   "id": "17Aeftjn0Y_CRKcUEBYbIW_z5O1UUpCSs",
+   "title": "Historic archway",
+   "city": "Rome",
+   "scene": "plaza",
+   "source": "wikimedia",
+   "split": "train",
+   "votes": [
+    "Limited",
+    "Limited",
+    "Poor",
+    "Moderate",
+    "Limited"
+   ],
+   "counts": [
+    4,
+    1,
+    0
+   ],
+   "label": "Poor/Limited",
+   "tied": false,
+   "credit": {
+    "attribution": "Flazaza",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Arco_Sisto_V_1_L.jpg"
+   },
+   "image": "photos/wikimedia_39578863.jpg",
+   "thumb": "photos/wikimedia_39578863_t.jpg",
+   "ratio": 0.75,
+   "pred": {
+    "visual": {
+     "label": "Poor/Limited",
+     "scores": [
+      0.7046,
+      0.2792,
+      0.0161
+     ],
+     "soft": [
+      0.6737,
+      0.214,
+      0.1123
+     ],
+     "features": {
+      "frac_tree": 0.0,
+      "frac_vegetation": 0.0,
+      "frac_open_sky": 0.1492,
+      "frac_street": 0.0317,
+      "frac_sidewalk": 0.0558,
+      "frac_building": 0.67,
+      "frac_vehicle": 0.0153,
+      "frac_urban_furniture": 0.0,
+      "frac_shade_structure": 0.0,
+      "frac_water": 0.0,
+      "sky_blue": 0.03,
+      "ground_shadow": 0.109
+     }
+    },
+    "image": {
+     "label": "Poor/Limited",
+     "raw_scores": [
+      0.5963,
+      0.2927,
+      0.111
+     ],
+     "soft": [
+      0.85,
+      0.15,
+      0.0
+     ]
+    }
+   }
+  },
+  {
+   "id": "1SeDeB8bnYf4vkW-AG-jZmRKL7Ir489ei",
+   "title": "Heritage Square porch",
+   "city": "Phoenix",
+   "scene": "plaza",
+   "source": "wikimedia",
+   "split": "train",
+   "votes": [
+    "Moderate",
+    "Poor",
+    "Limited",
+    "Moderate",
+    "Good"
+   ],
+   "counts": [
+    2,
+    2,
+    1
+   ],
+   "label": "Moderate",
+   "tied": true,
+   "credit": {
+    "attribution": "Beyond My Ken",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:2021_Heritage_Square,_Silva_House_1.jpg"
+   },
+   "image": "photos/wikimedia_116049098.jpg",
+   "thumb": "photos/wikimedia_116049098_t.jpg",
+   "ratio": 1.9076,
+   "pred": {
+    "visual": {
+     "label": "Moderate",
+     "scores": [
+      0.2828,
+      0.7099,
+      0.0073
+     ],
+     "soft": [
+      0.6755,
+      0.2134,
+      0.1112
+     ],
+     "features": {
+      "frac_tree": 0.1148,
+      "frac_vegetation": 0.0207,
+      "frac_open_sky": 0.1801,
+      "frac_street": 0.0,
+      "frac_sidewalk": 0.0649,
+      "frac_building": 0.5513,
+      "frac_vehicle": 0.0,
+      "frac_urban_furniture": 0.0001,
+      "frac_shade_structure": 0.0,
+      "frac_water": 0.0,
+      "sky_blue": 0.198,
+      "ground_shadow": 0.155
+     }
+    },
+    "image": {
+     "label": "Poor/Limited",
+     "raw_scores": [
+      0.5337,
+      0.4387,
+      0.0276
+     ],
+     "soft": [
+      0.3001,
+      0.5499,
+      0.15
+     ]
+    }
+   }
+  },
+  {
+   "id": "1sqr36Tpac97mdavDVV-gtvwlg-VR5A_D",
+   "title": "Lakeside park",
+   "city": "Rio de Janeiro",
+   "scene": "park",
+   "source": "wikimedia",
+   "split": "train",
+   "votes": [
+    "Excellent",
+    "Excellent",
+    "Good",
+    "Excellent",
+    "Good"
+   ],
+   "counts": [
+    0,
+    0,
+    5
+   ],
+   "label": "Good/Excellent",
+   "tied": false,
+   "credit": {
+    "attribution": "Beaandra",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Lago_do_Campo_de_Santana.jpg"
+   },
+   "image": "photos/wikimedia_82341852.jpg",
+   "thumb": "photos/wikimedia_82341852_t.jpg",
+   "ratio": 1.3333,
+   "pred": {
+    "visual": {
+     "label": "Good/Excellent",
+     "scores": [
+      0.0758,
+      0.2442,
+      0.68
+     ],
+     "soft": [
+      0.2162,
+      0.4036,
+      0.3803
+     ],
+     "features": {
+      "frac_tree": 0.5208,
+      "frac_vegetation": 0.0861,
+      "frac_open_sky": 0.0071,
+      "frac_street": 0.0288,
+      "frac_sidewalk": 0.0096,
+      "frac_building": 0.0106,
+      "frac_vehicle": 0.0,
+      "frac_urban_furniture": 0.0,
+      "frac_shade_structure": 0.0,
+      "frac_water": 0.267,
+      "sky_blue": null,
+      "ground_shadow": 0.412
+     }
+    },
+    "image": {
+     "label": "Good/Excellent",
+     "raw_scores": [
+      0.1244,
+      0.2482,
+      0.6274
+     ],
+     "soft": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "id": "1-OfRo8dxw2SiCrdwpLYRKxBW6V5sSj6e",
+   "title": "Plaza in Cairo",
+   "city": "Cairo",
+   "scene": "plaza",
+   "source": "wikimedia",
+   "split": "train",
+   "votes": [
+    "Poor",
+    "Poor",
+    "Limited",
+    "Limited",
+    "Poor"
+   ],
+   "counts": [
+    5,
+    0,
+    0
+   ],
+   "label": "Poor/Limited",
+   "tied": false,
+   "credit": {
+    "attribution": "Vyacheslav Argenberg",
+    "license": "CC BY 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Mostafa_Kamel_Square_Cairo.jpg"
+   },
+   "image": "photos/wikimedia_121354647.jpg",
+   "thumb": "photos/wikimedia_121354647_t.jpg",
+   "ratio": 1.5006,
+   "pred": {
+    "visual": {
+     "label": "Poor/Limited",
+     "scores": [
+      0.6254,
+      0.1861,
+      0.1885
+     ],
+     "soft": [
+      0.619,
+      0.2436,
+      0.1374
+     ],
+     "features": {
+      "frac_tree": 0.006,
+      "frac_vegetation": 0.0395,
+      "frac_open_sky": 0.0241,
+      "frac_street": 0.1692,
+      "frac_sidewalk": 0.0237,
+      "frac_building": 0.6875,
+      "frac_vehicle": 0.0065,
+      "frac_urban_furniture": 0.0024,
+      "frac_shade_structure": 0.0,
+      "frac_water": 0.0,
+      "sky_blue": 0.104,
+      "ground_shadow": 0.062
+     }
+    },
+    "image": {
+     "label": "Poor/Limited",
+     "raw_scores": [
+      0.6025,
+      0.2357,
+      0.1618
+     ],
+     "soft": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  {
+   "id": "1HTWN_HrfW8363DhokLnhPtD05-usdcMa",
+   "title": "Street in Paris",
+   "city": "Paris",
+   "scene": "street",
+   "source": "wikimedia",
+   "split": "train",
+   "votes": [
+    "Poor",
+    "Poor",
+    "Poor",
+    "Poor",
+    "Limited"
+   ],
+   "counts": [
+    5,
+    0,
+    0
+   ],
+   "label": "Poor/Limited",
+   "tied": false,
+   "credit": {
+    "attribution": "Chabe01",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Avenue_Mar%C3%A9chal_Gallieni_-_Paris_VII_(FR75)_-_2021-08-07_-_6.jpg"
+   },
+   "image": "photos/wikimedia_108271712.jpg",
+   "thumb": "photos/wikimedia_108271712_t.jpg",
+   "ratio": 1.3333,
+   "pred": {
+    "visual": {
+     "label": "Poor/Limited",
+     "scores": [
+      0.8449,
+      0.1328,
+      0.0223
+     ],
+     "soft": [
+      0.8714,
+      0.1076,
+      0.021
+     ],
+     "features": {
+      "frac_tree": 0.062,
+      "frac_vegetation": 0.0326,
+      "frac_open_sky": 0.3808,
+      "frac_street": 0.4528,
+      "frac_sidewalk": 0.0262,
+      "frac_building": 0.024,
+      "frac_vehicle": 0.005,
+      "frac_urban_furniture": 0.0156,
+      "frac_shade_structure": 0.0,
+      "frac_water": 0.0,
+      "sky_blue": 0.23,
+      "ground_shadow": 0.007
+     }
+    },
+    "image": {
+     "label": "Poor/Limited",
+     "raw_scores": [
+      0.8662,
+      0.0669,
+      0.0669
+     ],
+     "soft": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  {
+   "id": "1aapKYvxJRLojb4gMTHjV1mWEwlN6SUhb",
+   "title": "Plaza in Valencia",
+   "city": "Valencia",
+   "scene": "plaza",
+   "source": "wikimedia",
+   "split": "train",
+   "votes": [
+    "Poor",
+    "Poor",
+    "Poor",
+    "Poor",
+    "Poor"
+   ],
+   "counts": [
+    5,
+    0,
+    0
+   ],
+   "label": "Poor/Limited",
+   "tied": false,
+   "credit": {
+    "attribution": "19Tarrestnom65",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Obras_de_Giorgeta_en_septiembre_04.jpg"
+   },
+   "image": "photos/wikimedia_175377250.jpg",
+   "thumb": "photos/wikimedia_175377250_t.jpg",
+   "ratio": 1.3333,
+   "pred": {
+    "visual": {
+     "label": "Poor/Limited",
+     "scores": [
+      0.6087,
+      0.2764,
+      0.1149
+     ],
+     "soft": [
+      0.6614,
+      0.2189,
+      0.1197
+     ],
+     "features": {
+      "frac_tree": 0.0037,
+      "frac_vegetation": 0.0,
+      "frac_open_sky": 0.0785,
+      "frac_street": 0.5238,
+      "frac_sidewalk": 0.0876,
+      "frac_building": 0.2798,
+      "frac_vehicle": 0.0001,
+      "frac_urban_furniture": 0.0,
+      "frac_shade_structure": 0.0,
+      "frac_water": 0.0,
+      "sky_blue": 0.046,
+      "ground_shadow": 0.051
+     }
+    },
+    "image": {
+     "label": "Poor/Limited",
+     "raw_scores": [
+      0.6569,
+      0.177,
+      0.1661
+     ],
+     "soft": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  {
+   "id": "1mazOu4g_7wGMjn5NkaPPTc3Zf9LLh-5V",
+   "title": "Plaza in Athens",
+   "city": "Athens",
+   "scene": "plaza",
+   "source": "wikimedia",
+   "split": "train",
+   "votes": [
+    "Limited",
+    "Limited",
+    "Limited",
+    "Limited",
+    "Limited"
+   ],
+   "counts": [
+    5,
+    0,
+    0
+   ],
+   "label": "Poor/Limited",
+   "tied": false,
+   "credit": {
+    "attribution": "Wtraveller",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Plateia_Terzaki_20250807_184523.jpg"
+   },
+   "image": "photos/wikimedia_182272773.jpg",
+   "thumb": "photos/wikimedia_182272773_t.jpg",
+   "ratio": 1.3333,
+   "pred": {
+    "visual": {
+     "label": "Poor/Limited",
+     "scores": [
+      0.7084,
+      0.2251,
+      0.0665
+     ],
+     "soft": [
+      0.5845,
+      0.2618,
+      0.1537
+     ],
+     "features": {
+      "frac_tree": 0.0721,
+      "frac_vegetation": 0.0131,
+      "frac_open_sky": 0.1462,
+      "frac_street": 0.0088,
+      "frac_sidewalk": 0.198,
+      "frac_building": 0.3654,
+      "frac_vehicle": 0.0022,
+      "frac_urban_furniture": 0.0334,
+      "frac_shade_structure": 0.0,
+      "frac_water": 0.0,
+      "sky_blue": 0.096,
+      "ground_shadow": 0.501
+     }
+    },
+    "image": {
+     "label": "Poor/Limited",
+     "raw_scores": [
+      0.529,
+      0.2937,
+      0.1773
+     ],
+     "soft": [
+      0.9999,
+      0.0001,
+      0.0
+     ]
+    }
+   }
+  },
+  {
+   "id": "19qGCRZSLZ_YEBdqPWOkV9ZnzglLUh-1j",
+   "title": "Plaza in Bordeaux",
+   "city": "Bordeaux",
+   "scene": "plaza",
+   "source": "panoramax",
+   "split": "train",
+   "votes": [
+    "Limited",
+    "Poor",
+    "Poor",
+    "Poor",
+    "Moderate"
+   ],
+   "counts": [
+    4,
+    1,
+    0
+   ],
+   "label": "Poor/Limited",
+   "tied": false,
+   "credit": {
+    "attribution": "Micocoule",
+    "license": "CC-BY-SA-4.0",
+    "url": "https://api.panoramax.xyz/api/collections/41a8d979-fa63-4f66-9a19-d7ac4c77e3fe/items/43828370-344a-44fd-bc8a-49cd0f40386c"
+   },
+   "image": "photos/panoramax_43828370-344a-44fd-bc8a-49cd0f40386c.jpg",
+   "thumb": "photos/panoramax_43828370-344a-44fd-bc8a-49cd0f40386c_t.jpg",
+   "ratio": 0.75,
+   "pred": {
+    "visual": {
+     "label": "Poor/Limited",
+     "scores": [
+      0.5654,
+      0.2003,
+      0.2343
+     ],
+     "soft": [
+      0.576,
+      0.2779,
+      0.1461
+     ],
+     "features": {
+      "frac_tree": 0.0,
+      "frac_vegetation": 0.0087,
+      "frac_open_sky": 0.0119,
+      "frac_street": 0.1728,
+      "frac_sidewalk": 0.0154,
+      "frac_building": 0.582,
+      "frac_vehicle": 0.0,
+      "frac_urban_furniture": 0.0011,
+      "frac_shade_structure": 0.076,
+      "frac_water": 0.0,
+      "sky_blue": null,
+      "ground_shadow": 0.201
+     }
+    },
+    "image": {
+     "label": "Poor/Limited",
+     "raw_scores": [
+      0.6152,
+      0.2415,
+      0.1434
+     ],
+     "soft": [
+      0.85,
+      0.15,
+      0.0
+     ]
+    }
+   }
+  },
+  {
+   "id": "1LdpGuoWgSRgtNWyKB5mafVrxqaR8b6hG",
+   "title": "Street in Tokyo",
+   "city": "Tokyo",
+   "scene": "street",
+   "source": "wikimedia",
+   "split": "train",
+   "votes": [
+    "Limited",
+    "Good",
+    "Limited",
+    "Limited",
+    "Limited"
+   ],
+   "counts": [
+    4,
+    0,
+    1
+   ],
+   "label": "Poor/Limited",
+   "tied": false,
+   "credit": {
+    "attribution": "Asanagi",
+    "license": "CC0",
+    "url": "https://commons.wikimedia.org/wiki/File:Monteroza_headquarters_2025-06-01.jpg"
+   },
+   "image": "photos/wikimedia_181196787.jpg",
+   "thumb": "photos/wikimedia_181196787_t.jpg",
+   "ratio": 0.75,
+   "pred": {
+    "visual": {
+     "label": "Poor/Limited",
+     "scores": [
+      0.6955,
+      0.2146,
+      0.0898
+     ],
+     "soft": [
+      0.581,
+      0.2753,
+      0.1437
+     ],
+     "features": {
+      "frac_tree": 0.2291,
+      "frac_vegetation": 0.0075,
+      "frac_open_sky": 0.1309,
+      "frac_street": 0.0639,
+      "frac_sidewalk": 0.0225,
+      "frac_building": 0.5326,
+      "frac_vehicle": 0.0,
+      "frac_urban_furniture": 0.0007,
+      "frac_shade_structure": 0.0,
+      "frac_water": 0.0,
+      "sky_blue": 0.286,
+      "ground_shadow": 0.32
+     }
+    },
+    "image": {
+     "label": "Poor/Limited",
+     "raw_scores": [
+      0.6757,
+      0.1872,
+      0.137
+     ],
+     "soft": [
+      0.85,
+      0.0,
+      0.15
+     ]
+    }
+   }
+  },
+  {
+   "id": "1UGE3mK2apk2O8VHf96Zl1tk1e4p6x2yI",
+   "title": "Park in Perth",
+   "city": "Perth",
+   "scene": "park",
+   "source": "wikimedia",
+   "split": "train",
+   "votes": [
+    "Limited",
+    "Limited",
+    "Limited",
+    "Poor",
+    "Good"
+   ],
+   "counts": [
+    4,
+    0,
+    1
+   ],
+   "label": "Poor/Limited",
+   "tied": false,
+   "credit": {
+    "attribution": "Orderinchaos",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Inglewood_WL_view.jpg"
+   },
+   "image": "photos/wikimedia_128140383.jpg",
+   "thumb": "photos/wikimedia_128140383_t.jpg",
+   "ratio": 1.3333,
+   "pred": {
+    "visual": {
+     "label": "Poor/Limited",
+     "scores": [
+      0.9374,
+      0.0542,
+      0.0084
+     ],
+     "soft": [
+      0.7891,
+      0.1196,
+      0.0913
+     ],
+     "features": {
+      "frac_tree": 0.3565,
+      "frac_vegetation": 0.2842,
+      "frac_open_sky": 0.3378,
+      "frac_street": 0.0,
+      "frac_sidewalk": 0.0,
+      "frac_building": 0.0164,
+      "frac_vehicle": 0.0002,
+      "frac_urban_furniture": 0.0,
+      "frac_shade_structure": 0.0,
+      "frac_water": 0.0,
+      "sky_blue": 0.528,
+      "ground_shadow": null
+     }
+    },
+    "image": {
+     "label": "Poor/Limited",
+     "raw_scores": [
+      0.8623,
+      0.0726,
+      0.0651
+     ],
+     "soft": [
+      0.85,
+      0.0,
+      0.15
+     ]
+    }
+   }
+  },
+  {
+   "id": "1gjHR1UaVBFUFsCL_O8GRvnxf4zq6VzJ_",
+   "title": "Street in Phoenix",
+   "city": "Phoenix",
+   "scene": "street",
+   "source": "wikimedia",
+   "split": "train",
+   "votes": [
+    "Limited",
+    "Poor",
+    "Limited",
+    "Limited",
+    "Moderate"
+   ],
+   "counts": [
+    4,
+    1,
+    0
+   ],
+   "label": "Poor/Limited",
+   "tied": false,
+   "credit": {
+    "attribution": "Kabugenyo",
+    "license": "CC BY-SA 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:E.W._Skinner_House_(4).JPG"
+   },
+   "image": "photos/wikimedia_21639206.jpg",
+   "thumb": "photos/wikimedia_21639206_t.jpg",
+   "ratio": 1.5094,
+   "pred": {
+    "visual": {
+     "label": "Poor/Limited",
+     "scores": [
+      0.842,
+      0.1371,
+      0.0209
+     ],
+     "soft": [
+      0.7199,
+      0.1533,
+      0.1268
+     ],
+     "features": {
+      "frac_tree": 0.0864,
+      "frac_vegetation": 0.0037,
+      "frac_open_sky": 0.2224,
+      "frac_street": 0.0,
+      "frac_sidewalk": 0.0029,
+      "frac_building": 0.1946,
+      "frac_vehicle": 0.0,
+      "frac_urban_furniture": 0.0026,
+      "frac_shade_structure": 0.0,
+      "frac_water": 0.0,
+      "sky_blue": 0.163,
+      "ground_shadow": 0.234
+     }
+    },
+    "image": {
+     "label": "Poor/Limited",
+     "raw_scores": [
+      0.7275,
+      0.2035,
+      0.069
+     ],
+     "soft": [
+      0.85,
+      0.15,
+      0.0
+     ]
+    }
+   }
+  },
+  {
+   "id": "17vPh-Y1aHYB40-Md4lDaPLCsgsLmsqb1",
+   "title": "Plaza in Rome",
+   "city": "Rome",
+   "scene": "plaza",
+   "source": "wikimedia",
+   "split": "train",
+   "votes": [
+    "Moderate",
+    "Limited",
+    "Poor",
+    "Poor",
+    "Moderate"
+   ],
+   "counts": [
+    3,
+    2,
+    0
+   ],
+   "label": "Poor/Limited",
+   "tied": false,
+   "credit": {
+    "attribution": "MM",
+    "license": "Public domain",
+    "url": "https://commons.wikimedia.org/wiki/File:RomaSStefanoRot_Esterno02.JPG"
+   },
+   "image": "photos/wikimedia_767196.jpg",
+   "thumb": "photos/wikimedia_767196_t.jpg",
+   "ratio": 1.3333,
+   "pred": {
+    "visual": {
+     "label": "Poor/Limited",
+     "scores": [
+      0.6857,
+      0.2683,
+      0.046
+     ],
+     "soft": [
+      0.573,
+      0.2647,
+      0.1622
+     ],
+     "features": {
+      "frac_tree": 0.4992,
+      "frac_vegetation": 0.0,
+      "frac_open_sky": 0.0916,
+      "frac_street": 0.0,
+      "frac_sidewalk": 0.0,
+      "frac_building": 0.4078,
+      "frac_vehicle": 0.0,
+      "frac_urban_furniture": 0.0014,
+      "frac_shade_structure": 0.0,
+      "frac_water": 0.0,
+      "sky_blue": 0.277,
+      "ground_shadow": null
+     }
+    },
+    "image": {
+     "label": "Poor/Limited",
+     "raw_scores": [
+      0.5386,
+      0.2927,
+      0.1686
+     ],
+     "soft": [
+      0.7,
+      0.3,
+      0.0
+     ]
+    }
+   }
+  },
+  {
+   "id": "1cZQkS3gkVYXIZaP7sDNtKYnlNH4_8BF8",
+   "title": "Plaza in Lyon",
+   "city": "Lyon",
+   "scene": "plaza",
+   "source": "wikimedia",
+   "split": "train",
+   "votes": [
+    "Limited",
+    "Limited",
+    "Moderate",
+    "Moderate",
+    "Limited"
+   ],
+   "counts": [
+    3,
+    2,
+    0
+   ],
+   "label": "Poor/Limited",
+   "tied": false,
+   "credit": {
+    "attribution": "Chabe01",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:%C3%89glise_Saint_Blaise_-_%C3%89cully_(FR69)_-_2026-08-23_-_11.jpg"
+   },
+   "image": "photos/wikimedia_198106624.jpg",
+   "thumb": "photos/wikimedia_198106624_t.jpg",
+   "ratio": 1.3264,
+   "pred": {
+    "visual": {
+     "label": "Poor/Limited",
+     "scores": [
+      0.9644,
+      0.0356,
+      0.0
+     ],
+     "soft": [
+      0.8608,
+      0.0894,
+      0.0498
+     ],
+     "features": {
+      "frac_tree": 0.2074,
+      "frac_vegetation": 0.0096,
+      "frac_open_sky": 0.2027,
+      "frac_street": 0.0,
+      "frac_sidewalk": 0.0,
+      "frac_building": 0.5106,
+      "frac_vehicle": 0.0,
+      "frac_urban_furniture": 0.0,
+      "frac_shade_structure": 0.0,
+      "frac_water": 0.0,
+      "sky_blue": 0.465,
+      "ground_shadow": null
+     }
+    },
+    "image": {
+     "label": "Poor/Limited",
+     "raw_scores": [
+      0.786,
+      0.1873,
+      0.0268
+     ],
+     "soft": [
+      0.7,
+      0.3,
+      0.0
+     ]
+    }
+   }
+  },
+  {
+   "id": "1POLEIJgOuP1-6jsFoa7mCggIR7cxRj2S",
+   "title": "Street in Sao Paulo",
+   "city": "Sao Paulo",
+   "scene": "street",
+   "source": "kartaview",
+   "split": "train",
+   "votes": [
+    "Limited",
+    "Moderate",
+    "Limited",
+    "Good",
+    "Limited"
+   ],
+   "counts": [
+    3,
+    1,
+    1
+   ],
+   "label": "Poor/Limited",
+   "tied": false,
+   "credit": {
+    "attribution": "© Grab and KartaView Contributors",
+    "license": "CC-BY-SA-4.0",
+    "url": "https://api.openstreetcam.org/2.0/photo/562990966"
+   },
+   "image": "photos/kartaview_562990966.jpg",
+   "thumb": "photos/kartaview_562990966_t.jpg",
+   "ratio": 1.7778,
+   "pred": {
+    "visual": {
+     "label": "Poor/Limited",
+     "scores": [
+      0.5789,
+      0.3494,
+      0.0717
+     ],
+     "soft": [
+      0.5501,
+      0.3083,
+      0.1416
+     ],
+     "features": {
+      "frac_tree": 0.1919,
+      "frac_vegetation": 0.0,
+      "frac_open_sky": 0.0278,
+      "frac_street": 0.2515,
+      "frac_sidewalk": 0.0075,
+      "frac_building": 0.26,
+      "frac_vehicle": 0.2513,
+      "frac_urban_furniture": 0.0,
+      "frac_shade_structure": 0.01,
+      "frac_water": 0.0,
+      "sky_blue": 0.008,
+      "ground_shadow": 0.157
+     }
+    },
+    "image": {
+     "label": "Poor/Limited",
+     "raw_scores": [
+      0.4273,
+      0.3443,
+      0.2285
+     ],
+     "soft": [
+      0.7,
+      0.15,
+      0.15
+     ]
+    }
+   }
+  },
+  {
+   "id": "1xZ5GqacjA1G5Zr05F-ZnF0PHcSXxE0zX",
+   "title": "Street in Berlin",
+   "city": "Berlin",
+   "scene": "street",
+   "source": "wikimedia",
+   "split": "train",
+   "votes": [
+    "Moderate",
+    "Limited",
+    "Poor",
+    "Limited",
+    "Good"
+   ],
+   "counts": [
+    3,
+    1,
+    1
+   ],
+   "label": "Poor/Limited",
+   "tied": false,
+   "credit": {
+    "attribution": "Spaghettifier",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Berlin_Drontheimer_Str._tram_stop.jpg"
+   },
+   "image": "photos/wikimedia_147168246.jpg",
+   "thumb": "photos/wikimedia_147168246_t.jpg",
+   "ratio": 1.3333,
+   "pred": {
+    "visual": {
+     "label": "Poor/Limited",
+     "scores": [
+      0.483,
+      0.3468,
+      0.1701
+     ],
+     "soft": [
+      0.436,
+      0.3565,
+      0.2076
+     ],
+     "features": {
+      "frac_tree": 0.3228,
+      "frac_vegetation": 0.1361,
+      "frac_open_sky": 0.0767,
+      "frac_street": 0.0098,
+      "frac_sidewalk": 0.18,
+      "frac_building": 0.1471,
+      "frac_vehicle": 0.0119,
+      "frac_urban_furniture": 0.0254,
+      "frac_shade_structure": 0.0125,
+      "frac_water": 0.0,
+      "sky_blue": 0.05,
+      "ground_shadow": 0.145
+     }
+    },
+    "image": {
+     "label": "Poor/Limited",
+     "raw_scores": [
+      0.4458,
+      0.273,
+      0.2812
+     ],
+     "soft": [
+      0.6999,
+      0.15,
+      0.15
+     ]
+    }
+   }
+  },
+  {
+   "id": "1NeEo2_AUpW8yXxeL2TkgCcpzPcT4H4RX",
+   "title": "Street in Bangkok",
+   "city": "Bangkok",
+   "scene": "street",
+   "source": "kartaview",
+   "split": "train",
+   "votes": [
+    "Moderate",
+    "Moderate",
+    "Moderate",
+    "Moderate",
+    "Moderate"
+   ],
+   "counts": [
+    0,
+    5,
+    0
+   ],
+   "label": "Moderate",
+   "tied": false,
+   "credit": {
+    "attribution": "© Grab and KartaView Contributors",
+    "license": "CC-BY-SA-4.0",
+    "url": "https://api.openstreetcam.org/2.0/photo/2631035170"
+   },
+   "image": "photos/kartaview_2631035170.jpg",
+   "thumb": "photos/kartaview_2631035170_t.jpg",
+   "ratio": 1.7778,
+   "pred": {
+    "visual": {
+     "label": "Moderate",
+     "scores": [
+      0.182,
+      0.7958,
+      0.0223
+     ],
+     "soft": [
+      0.689,
+      0.2057,
+      0.1053
+     ],
+     "features": {
+      "frac_tree": 0.1109,
+      "frac_vegetation": 0.0011,
+      "frac_open_sky": 0.1838,
+      "frac_street": 0.2803,
+      "frac_sidewalk": 0.0093,
+      "frac_building": 0.3364,
+      "frac_vehicle": 0.0052,
+      "frac_urban_furniture": 0.0,
+      "frac_shade_structure": 0.0,
+      "frac_water": 0.0,
+      "sky_blue": 0.218,
+      "ground_shadow": 0.2
+     }
+    },
+    "image": {
+     "label": "Moderate",
+     "raw_scores": [
+      0.3034,
+      0.544,
+      0.1526
+     ],
+     "soft": [
+      0.0002,
+      0.9998,
+      0.0
+     ]
+    }
+   }
+  },
+  {
+   "id": "1EY6HQTrXF8EqLdKH-92Alh-56iTHWHTL",
+   "title": "Street in Rio de Janeiro",
+   "city": "Rio de Janeiro",
+   "scene": "street",
+   "source": "wikimedia",
+   "split": "train",
+   "votes": [
+    "Excellent",
+    "Moderate",
+    "Moderate",
+    "Moderate",
+    "Good"
+   ],
+   "counts": [
+    0,
+    3,
+    2
+   ],
+   "label": "Moderate",
+   "tied": false,
+   "credit": {
+    "attribution": "marciosampaio",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Mapillary_(AE7Rnnr8GkHAYmv62hDcRA)_(marciosampaio)_2019-01-12_14H06M42S000.jpg"
+   },
+   "image": "photos/wikimedia_182342312.jpg",
+   "thumb": "photos/wikimedia_182342312_t.jpg",
+   "ratio": 1.3333,
+   "pred": {
+    "visual": {
+     "label": "Moderate",
+     "scores": [
+      0.2431,
+      0.7273,
+      0.0297
+     ],
+     "soft": [
+      0.5257,
+      0.3097,
+      0.1646
+     ],
+     "features": {
+      "frac_tree": 0.5128,
+      "frac_vegetation": 0.0,
+      "frac_open_sky": 0.1582,
+      "frac_street": 0.1761,
+      "frac_sidewalk": 0.0522,
+      "frac_building": 0.0987,
+      "frac_vehicle": 0.0013,
+      "frac_urban_furniture": 0.0001,
+      "frac_shade_structure": 0.0,
+      "frac_water": 0.0,
+      "sky_blue": 0.282,
+      "ground_shadow": 0.049
+     }
+    },
+    "image": {
+     "label": "Moderate",
+     "raw_scores": [
+      0.1904,
+      0.5317,
+      0.2779
+     ],
+     "soft": [
+      0.0,
+      0.7,
+      0.3
+     ]
+    }
+   }
+  },
+  {
+   "id": "1pNFrPUMv8EV0PLEdHGOrogkCqKY6sKJc",
+   "title": "Plaza in Montpellier",
+   "city": "Montpellier",
+   "scene": "plaza",
+   "source": "wikimedia",
+   "split": "train",
+   "votes": [
+    "Moderate",
+    "Limited",
+    "Poor",
+    "Moderate",
+    "Moderate"
+   ],
+   "counts": [
+    2,
+    3,
+    0
+   ],
+   "label": "Moderate",
+   "tied": false,
+   "credit": {
+    "attribution": "IngolfBLN",
+    "license": "CC BY-SA 2.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Montpellier_-_Tramway_-_Ligne_1-_Mosson-Odysseum_(3).jpg"
+   },
+   "image": "photos/wikimedia_21025281.jpg",
+   "thumb": "photos/wikimedia_21025281_t.jpg",
+   "ratio": 1.3333,
+   "pred": {
+    "visual": {
+     "label": "Moderate",
+     "scores": [
+      0.3787,
+      0.5759,
+      0.0455
+     ],
+     "soft": [
+      0.6091,
+      0.2559,
+      0.135
+     ],
+     "features": {
+      "frac_tree": 0.2177,
+      "frac_vegetation": 0.0045,
+      "frac_open_sky": 0.194,
+      "frac_street": 0.0009,
+      "frac_sidewalk": 0.1724,
+      "frac_building": 0.1238,
+      "frac_vehicle": 0.0,
+      "frac_urban_furniture": 0.0005,
+      "frac_shade_structure": 0.0243,
+      "frac_water": 0.2001,
+      "sky_blue": 0.005,
+      "ground_shadow": 0.026
+     }
+    },
+    "image": {
+     "label": "Poor/Limited",
+     "raw_scores": [
+      0.4814,
+      0.4183,
+      0.1003
+     ],
+     "soft": [
+      0.3,
+      0.6999,
+      0.0
+     ]
+    }
+   }
+  },
+  {
+   "id": "1IYPDfJtIWYS4SN_Y1J7JAqTSxXUKoH1h",
+   "title": "Street in Bangkok (2)",
+   "city": "Bangkok",
+   "scene": "street",
+   "source": "kartaview",
+   "split": "train",
+   "votes": [
+    "Moderate",
+    "Good",
+    "Moderate",
+    "Limited",
+    "Moderate"
+   ],
+   "counts": [
+    1,
+    3,
+    1
+   ],
+   "label": "Moderate",
+   "tied": false,
+   "credit": {
+    "attribution": "© Grab and KartaView Contributors",
+    "license": "CC-BY-SA-4.0",
+    "url": "https://api.openstreetcam.org/2.0/photo/437034633"
+   },
+   "image": "photos/kartaview_437034633.jpg",
+   "thumb": "photos/kartaview_437034633_t.jpg",
+   "ratio": 1.3333,
+   "pred": {
+    "visual": {
+     "label": "Moderate",
+     "scores": [
+      0.2483,
+      0.7468,
+      0.0049
+     ],
+     "soft": [
+      0.6316,
+      0.2526,
+      0.1157
+     ],
+     "features": {
+      "frac_tree": 0.2962,
+      "frac_vegetation": 0.0004,
+      "frac_open_sky": 0.2496,
+      "frac_street": 0.2071,
+      "frac_sidewalk": 0.019,
+      "frac_building": 0.1167,
+      "frac_vehicle": 0.1086,
+      "frac_urban_furniture": 0.002,
+      "frac_shade_structure": 0.0,
+      "frac_water": 0.0,
+      "sky_blue": 0.132,
+      "ground_shadow": 0.164
+     }
+    },
+    "image": {
+     "label": "Moderate",
+     "raw_scores": [
+      0.4266,
+      0.4418,
+      0.1315
+     ],
+     "soft": [
+      0.1501,
+      0.6999,
+      0.15
+     ]
+    }
+   }
+  },
+  {
+   "id": "1IiZ6yb4mT_ILwCrqkZ-jIwJoa4sH9tF2",
+   "title": "Street in New York",
+   "city": "New York",
+   "scene": "street",
+   "source": "kartaview",
+   "split": "train",
+   "votes": [
+    "Moderate",
+    "Limited",
+    "Limited",
+    "Good",
+    "Moderate"
+   ],
+   "counts": [
+    2,
+    2,
+    1
+   ],
+   "label": "Moderate",
+   "tied": true,
+   "credit": {
+    "attribution": "© Grab and KartaView Contributors",
+    "license": "CC-BY-SA-4.0",
+    "url": "https://api.openstreetcam.org/2.0/photo/323713653"
+   },
+   "image": "photos/kartaview_323713653.jpg",
+   "thumb": "photos/kartaview_323713653_t.jpg",
+   "ratio": 1.7778,
+   "pred": {
+    "visual": {
+     "label": "Moderate",
+     "scores": [
+      0.4214,
+      0.577,
+      0.0016
+     ],
+     "soft": [
+      0.7208,
+      0.2029,
+      0.0763
+     ],
+     "features": {
+      "frac_tree": 0.0644,
+      "frac_vegetation": 0.0,
+      "frac_open_sky": 0.2104,
+      "frac_street": 0.1514,
+      "frac_sidewalk": 0.0004,
+      "frac_building": 0.3745,
+      "frac_vehicle": 0.1975,
+      "frac_urban_furniture": 0.0,
+      "frac_shade_structure": 0.0014,
+      "frac_water": 0.0,
+      "sky_blue": 0.033,
+      "ground_shadow": 0.114
+     }
+    },
+    "image": {
+     "label": "Poor/Limited",
+     "raw_scores": [
+      0.5527,
+      0.4276,
+      0.0197
+     ],
+     "soft": [
+      0.3001,
+      0.5499,
+      0.15
+     ]
+    }
+   }
+  },
+  {
+   "id": "1MTKfyWWtq50DunrSpCD75kGUVksi7ELs",
+   "title": "Park in Sydney",
+   "city": "Sydney",
+   "scene": "park",
+   "source": "wikimedia",
+   "split": "train",
+   "votes": [
+    "Limited",
+    "Moderate",
+    "Good",
+    "Poor",
+    "Good"
+   ],
+   "counts": [
+    2,
+    1,
+    2
+   ],
+   "label": "Moderate",
+   "tied": true,
+   "credit": {
+    "attribution": "Maksym Kozlenko",
+    "license": "CC BY-SA 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Alexandria_NSW_2015,_Australia_-_panoramio_(283).jpg"
+   },
+   "image": "photos/wikimedia_55352230.jpg",
+   "thumb": "photos/wikimedia_55352230_t.jpg",
+   "ratio": 1.3333,
+   "pred": {
+    "visual": {
+     "label": "Moderate",
+     "scores": [
+      0.1138,
+      0.8314,
+      0.0548
+     ],
+     "soft": [
+      0.3497,
+      0.3869,
+      0.2633
+     ],
+     "features": {
+      "frac_tree": 0.3684,
+      "frac_vegetation": 0.3162,
+      "frac_open_sky": 0.1616,
+      "frac_street": 0.1159,
+      "frac_sidewalk": 0.023,
+      "frac_building": 0.0,
+      "frac_vehicle": 0.0,
+      "frac_urban_furniture": 0.0,
+      "frac_shade_structure": 0.0,
+      "frac_water": 0.0,
+      "sky_blue": 0.003,
+      "ground_shadow": 0.175
+     }
+    },
+    "image": {
+     "label": "Moderate",
+     "raw_scores": [
+      0.2486,
+      0.5861,
+      0.1653
+     ],
+     "soft": [
+      0.3,
+      0.4,
+      0.3
+     ]
+    }
+   }
+  },
+  {
+   "id": "1ZoCcaI3yCt28Yfd6vc_FQtR3rXMkeLZw",
+   "title": "Park in Sydney (2)",
+   "city": "Sydney",
+   "scene": "park",
+   "source": "wikimedia",
+   "split": "train",
+   "votes": [
+    "Moderate",
+    "Moderate",
+    "Poor",
+    "Good",
+    "Poor"
+   ],
+   "counts": [
+    2,
+    2,
+    1
+   ],
+   "label": "Moderate",
+   "tied": true,
+   "credit": {
+    "attribution": "Bidgee",
+    "license": "CC BY-SA 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Darlinghurst_Courthouse.jpg"
+   },
+   "image": "photos/wikimedia_77783470.jpg",
+   "thumb": "photos/wikimedia_77783470_t.jpg",
+   "ratio": 1.5006,
+   "pred": {
+    "visual": {
+     "label": "Poor/Limited",
+     "scores": [
+      0.5191,
+      0.4713,
+      0.0096
+     ],
+     "soft": [
+      0.7348,
+      0.1802,
+      0.085
+     ],
+     "features": {
+      "frac_tree": 0.1105,
+      "frac_vegetation": 0.0815,
+      "frac_open_sky": 0.2861,
+      "frac_street": 0.3506,
+      "frac_sidewalk": 0.0056,
+      "frac_building": 0.1652,
+      "frac_vehicle": 0.0001,
+      "frac_urban_furniture": 0.0,
+      "frac_shade_structure": 0.0,
+      "frac_water": 0.0,
+      "sky_blue": 0.156,
+      "ground_shadow": 0.018
+     }
+    },
+    "image": {
+     "label": "Poor/Limited",
+     "raw_scores": [
+      0.505,
+      0.3488,
+      0.1463
+     ],
+     "soft": [
+      0.3001,
+      0.5499,
+      0.15
+     ]
+    }
+   }
+  },
+  {
+   "id": "1geFR_oAcOijV_chaf_ayXth8L8wxcDCE",
+   "title": "Street in Lyon",
+   "city": "Lyon",
+   "scene": "street",
+   "source": "panoramax",
+   "split": "train",
+   "votes": [
+    "Good",
+    "Moderate",
+    "Limited",
+    "Excellent",
+    "Moderate"
+   ],
+   "counts": [
+    1,
+    2,
+    2
+   ],
+   "label": "Moderate",
+   "tied": true,
+   "credit": {
+    "attribution": "Blueberry",
+    "license": "CC-BY-SA-4.0",
+    "url": "https://api.panoramax.xyz/api/collections/97ee4956-cb12-4a30-af75-65fb81863ae7/items/2d6fe52e-c549-447a-b90b-70396d3256dd"
+   },
+   "image": "photos/panoramax_2d6fe52e-c549-447a-b90b-70396d3256dd.jpg",
+   "thumb": "photos/panoramax_2d6fe52e-c549-447a-b90b-70396d3256dd_t.jpg",
+   "ratio": 1.3333,
+   "pred": {
+    "visual": {
+     "label": "Moderate",
+     "scores": [
+      0.3345,
+      0.6301,
+      0.0354
+     ],
+     "soft": [
+      0.6044,
+      0.261,
+      0.1347
+     ],
+     "features": {
+      "frac_tree": 0.1075,
+      "frac_vegetation": 0.0002,
+      "frac_open_sky": 0.1081,
+      "frac_street": 0.3322,
+      "frac_sidewalk": 0.0689,
+      "frac_building": 0.3014,
+      "frac_vehicle": 0.0792,
+      "frac_urban_furniture": 0.0012,
+      "frac_shade_structure": 0.0,
+      "frac_water": 0.0,
+      "sky_blue": 0.02,
+      "ground_shadow": 0.152
+     }
+    },
+    "image": {
+     "label": "Moderate",
+     "raw_scores": [
+      0.3324,
+      0.513,
+      0.1546
+     ],
+     "soft": [
+      0.1501,
+      0.5499,
+      0.3
+     ]
+    }
+   }
+  },
+  {
+   "id": "1o9tQd1m6uD2a1E-wLM9H__wIfLcDOJ9C",
+   "title": "Street in Tokyo (2)",
+   "city": "Tokyo",
+   "scene": "street",
+   "source": "kartaview",
+   "split": "train",
+   "votes": [
+    "Moderate",
+    "Limited",
+    "Limited",
+    "Moderate",
+    "Good"
+   ],
+   "counts": [
+    2,
+    2,
+    1
+   ],
+   "label": "Moderate",
+   "tied": true,
+   "credit": {
+    "attribution": "© Grab and KartaView Contributors",
+    "license": "CC-BY-SA-4.0",
+    "url": "https://api.openstreetcam.org/2.0/photo/1607925977"
+   },
+   "image": "photos/kartaview_1607925977.jpg",
+   "thumb": "photos/kartaview_1607925977_t.jpg",
+   "ratio": 1.7778,
+   "pred": {
+    "visual": {
+     "label": "Moderate",
+     "scores": [
+      0.3037,
+      0.6794,
+      0.0169
+     ],
+     "soft": [
+      0.5343,
+      0.3022,
+      0.1635
+     ],
+     "features": {
+      "frac_tree": 0.096,
+      "frac_vegetation": 0.0,
+      "frac_open_sky": 0.1196,
+      "frac_street": 0.17,
+      "frac_sidewalk": 0.0833,
+      "frac_building": 0.4856,
+      "frac_vehicle": 0.0404,
+      "frac_urban_furniture": 0.0003,
+      "frac_shade_structure": 0.0,
+      "frac_water": 0.0,
+      "sky_blue": 0.2,
+      "ground_shadow": 0.73
+     }
+    },
+    "image": {
+     "label": "Moderate",
+     "raw_scores": [
+      0.399,
+      0.4448,
+      0.1561
+     ],
+     "soft": [
+      0.3,
+      0.55,
+      0.15
+     ]
+    }
+   }
+  },
+  {
+   "id": "1z98xKVpCSVFoUGwnzT8iQuIcoxqzwAcr",
+   "title": "Street in Bangkok (3)",
+   "city": "Bangkok",
+   "scene": "street",
+   "source": "kartaview",
+   "split": "train",
+   "votes": [
+    "Moderate",
+    "Limited",
+    "Moderate",
+    "Poor",
+    "Good"
+   ],
+   "counts": [
+    2,
+    2,
+    1
+   ],
+   "label": "Moderate",
+   "tied": true,
+   "credit": {
+    "attribution": "© Grab and KartaView Contributors",
+    "license": "CC-BY-SA-4.0",
+    "url": "https://api.openstreetcam.org/2.0/photo/2625959659"
+   },
+   "image": "photos/kartaview_2625959659.jpg",
+   "thumb": "photos/kartaview_2625959659_t.jpg",
+   "ratio": 1.7778,
+   "pred": {
+    "visual": {
+     "label": "Moderate",
+     "scores": [
+      0.2532,
+      0.745,
+      0.0018
+     ],
+     "soft": [
+      0.6219,
+      0.2519,
+      0.1262
+     ],
+     "features": {
+      "frac_tree": 0.0917,
+      "frac_vegetation": 0.0,
+      "frac_open_sky": 0.0827,
+      "frac_street": 0.2175,
+      "frac_sidewalk": 0.0807,
+      "frac_building": 0.4011,
+      "frac_vehicle": 0.1228,
+      "frac_urban_furniture": 0.0003,
+      "frac_shade_structure": 0.0,
+      "frac_water": 0.0,
+      "sky_blue": 0.012,
+      "ground_shadow": 0.078
+     }
+    },
+    "image": {
+     "label": "Moderate",
+     "raw_scores": [
+      0.408,
+      0.4202,
+      0.1718
+     ],
+     "soft": [
+      0.3001,
+      0.5499,
+      0.15
+     ]
+    }
+   }
+  },
+  {
+   "id": "1gH4QVFMa3AhQY0p60giP7lFWH6UiY4kW",
+   "title": "Street in Seville",
+   "city": "Seville",
+   "scene": "street",
+   "source": "wikimedia",
+   "split": "train",
+   "votes": [
+    "Good",
+    "Good",
+    "Good",
+    "Good",
+    "Good"
+   ],
+   "counts": [
+    0,
+    0,
+    5
+   ],
+   "label": "Good/Excellent",
+   "tied": false,
+   "credit": {
+    "attribution": "Jl FilpoC",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Grupo_AUNA,_Parque_Cient%C3%ADfico_y_Tecnol%C3%B3gico_Cartuja.jpg"
+   },
+   "image": "photos/wikimedia_90817458.jpg",
+   "thumb": "photos/wikimedia_90817458_t.jpg",
+   "ratio": 0.7516,
+   "pred": {
+    "visual": {
+     "label": "Good/Excellent",
+     "scores": [
+      0.1993,
+      0.1365,
+      0.6642
+     ],
+     "soft": [
+      0.5705,
+      0.2151,
+      0.2144
+     ],
+     "features": {
+      "frac_tree": 0.0,
+      "frac_vegetation": 0.0576,
+      "frac_open_sky": 0.0,
+      "frac_street": 0.0,
+      "frac_sidewalk": 0.0138,
+      "frac_building": 0.8134,
+      "frac_vehicle": 0.0,
+      "frac_urban_furniture": 0.0045,
+      "frac_shade_structure": 0.0,
+      "frac_water": 0.0,
+      "sky_blue": null,
+      "ground_shadow": 0.053
+     }
+    },
+    "image": {
+     "label": "Good/Excellent",
+     "raw_scores": [
+      0.2167,
+      0.1543,
+      0.629
+     ],
+     "soft": [
+      0.0001,
+      0.0,
+      0.9999
+     ]
+    }
+   }
+  },
+  {
+   "id": "1EGCbXM6NUyxQboGpLjgO4zfp7ms3w_vm",
+   "title": "Street in Rio de Janeiro (2)",
+   "city": "Rio de Janeiro",
+   "scene": "street",
+   "source": "kartaview",
+   "split": "train",
+   "votes": [
+    "Good",
+    "Good",
+    "Good",
+    "Limited",
+    "Good"
+   ],
+   "counts": [
+    1,
+    0,
+    4
+   ],
+   "label": "Good/Excellent",
+   "tied": false,
+   "credit": {
+    "attribution": "© Grab and KartaView Contributors",
+    "license": "CC-BY-SA-4.0",
+    "url": "https://api.openstreetcam.org/2.0/photo/1319969277"
+   },
+   "image": "photos/kartaview_1319969277.jpg",
+   "thumb": "photos/kartaview_1319969277_t.jpg",
+   "ratio": 1.7778,
+   "pred": {
+    "visual": {
+     "label": "Good/Excellent",
+     "scores": [
+      0.125,
+      0.1895,
+      0.6855
+     ],
+     "soft": [
+      0.4582,
+      0.3351,
+      0.2067
+     ],
+     "features": {
+      "frac_tree": 0.289,
+      "frac_vegetation": 0.0065,
+      "frac_open_sky": 0.0825,
+      "frac_street": 0.3357,
+      "frac_sidewalk": 0.0088,
+      "frac_building": 0.1529,
+      "frac_vehicle": 0.0008,
+      "frac_urban_furniture": 0.0036,
+      "frac_shade_structure": 0.0,
+      "frac_water": 0.0,
+      "sky_blue": 0.01,
+      "ground_shadow": 0.219
+     }
+    },
+    "image": {
+     "label": "Good/Excellent",
+     "raw_scores": [
+      0.2245,
+      0.2445,
+      0.531
+     ],
+     "soft": [
+      0.15,
+      0.0,
+      0.8499
+     ]
+    }
+   }
+  },
+  {
+   "id": "1Ac7ccA81ridyEb_ZXkiM_kFbLmMlPjeC",
+   "title": "Park in Mexico City",
+   "city": "Mexico City",
+   "scene": "park",
+   "source": "wikimedia",
+   "split": "train",
+   "votes": [
+    "Good",
+    "Moderate",
+    "Moderate",
+    "Good",
+    "Good"
+   ],
+   "counts": [
+    0,
+    2,
+    3
+   ],
+   "label": "Good/Excellent",
+   "tied": false,
+   "credit": {
+    "attribution": "ProtoplasmaKid",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Parque_M%C3%A9xico_2025_-_06.jpg"
+   },
+   "image": "photos/wikimedia_174198729.jpg",
+   "thumb": "photos/wikimedia_174198729_t.jpg",
+   "ratio": 1.5006,
+   "pred": {
+    "visual": {
+     "label": "Good/Excellent",
+     "scores": [
+      0.1619,
+      0.2092,
+      0.6289
+     ],
+     "soft": [
+      0.4348,
+      0.3525,
+      0.2127
+     ],
+     "features": {
+      "frac_tree": 0.3445,
+      "frac_vegetation": 0.0211,
+      "frac_open_sky": 0.0882,
+      "frac_street": 0.0,
+      "frac_sidewalk": 0.2496,
+      "frac_building": 0.26,
+      "frac_vehicle": 0.0,
+      "frac_urban_furniture": 0.0,
+      "frac_shade_structure": 0.0,
+      "frac_water": 0.0,
+      "sky_blue": 0.065,
+      "ground_shadow": 0.307
+     }
+    },
+    "image": {
+     "label": "Good/Excellent",
+     "raw_scores": [
+      0.1575,
+      0.3621,
+      0.4803
+     ],
+     "soft": [
+      0.0,
+      0.3,
+      0.7
+     ]
+    }
+   }
+  },
+  {
+   "id": "1S-HBGrTTNHQiLl045acm6xPgM2Hpc_0S",
+   "title": "Plaza in Valencia (2)",
+   "city": "Valencia",
+   "scene": "plaza",
+   "source": "wikimedia",
+   "split": "train",
+   "votes": [
+    "Good",
+    "Limited",
+    "Good",
+    "Poor",
+    "Good"
+   ],
+   "counts": [
+    2,
+    0,
+    3
+   ],
+   "label": "Good/Excellent",
+   "tied": false,
+   "credit": {
+    "attribution": "Juan Emilio Prades Bel",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:La_Plaza_Redonda_de_la_ciudad_de_Valencia,_barrio_de_El_Mercado.jpg"
+   },
+   "image": "photos/wikimedia_193398350.jpg",
+   "thumb": "photos/wikimedia_193398350_t.jpg",
+   "ratio": 1.3333,
+   "pred": {
+    "visual": {
+     "label": "Good/Excellent",
+     "scores": [
+      0.2229,
+      0.1431,
+      0.634
+     ],
+     "soft": [
+      0.7435,
+      0.1501,
+      0.1064
+     ],
+     "features": {
+      "frac_tree": 0.0,
+      "frac_vegetation": 0.0,
+      "frac_open_sky": 0.0333,
+      "frac_street": 0.0,
+      "frac_sidewalk": 0.0111,
+      "frac_building": 0.8462,
+      "frac_vehicle": 0.0,
+      "frac_urban_furniture": 0.0,
+      "frac_shade_structure": 0.0,
+      "frac_water": 0.045,
+      "sky_blue": 0.137,
+      "ground_shadow": null
+     }
+    },
+    "image": {
+     "label": "Poor/Limited",
+     "raw_scores": [
+      0.4263,
+      0.1515,
+      0.4222
+     ],
+     "soft": [
+      0.3001,
+      0.0,
+      0.6999
+     ]
+    }
+   }
+  },
+  {
+   "id": "1cik0AUngpjDXJss7ILty0JFuZYivRWB-",
+   "title": "Street in Marseille",
+   "city": "Marseille",
+   "scene": "street",
+   "source": "wikimedia",
+   "split": "train",
+   "votes": [
+    "Good",
+    "Moderate",
+    "Moderate",
+    "Good",
+    "Good"
+   ],
+   "counts": [
+    0,
+    2,
+    3
+   ],
+   "label": "Good/Excellent",
+   "tied": false,
+   "credit": {
+    "attribution": "IngolfBLN",
+    "license": "CC BY-SA 2.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Marseille_-_Tramway_-_Saint_Pierre_(7671097246).jpg"
+   },
+   "image": "photos/wikimedia_21056224.jpg",
+   "thumb": "photos/wikimedia_21056224_t.jpg",
+   "ratio": 1.3333,
+   "pred": {
+    "visual": {
+     "label": "Good/Excellent",
+     "scores": [
+      0.3324,
+      0.1139,
+      0.5537
+     ],
+     "soft": [
+      0.6252,
+      0.247,
+      0.1278
+     ],
+     "features": {
+      "frac_tree": 0.0851,
+      "frac_vegetation": 0.0,
+      "frac_open_sky": 0.1,
+      "frac_street": 0.2977,
+      "frac_sidewalk": 0.0509,
+      "frac_building": 0.4564,
+      "frac_vehicle": 0.003,
+      "frac_urban_furniture": 0.001,
+      "frac_shade_structure": 0.0,
+      "frac_water": 0.0,
+      "sky_blue": 0.405,
+      "ground_shadow": 0.615
+     }
+    },
+    "image": {
+     "label": "Good/Excellent",
+     "raw_scores": [
+      0.3267,
+      0.2373,
+      0.436
+     ],
+     "soft": [
+      0.0001,
+      0.3,
+      0.6999
+     ]
+    }
+   }
+  },
+  {
+   "id": "1nNS0fV6URpfpG2IzxZN6OkoZHI6aG4VD",
+   "title": "Street in Tokyo (3)",
+   "city": "Tokyo",
+   "scene": "street",
+   "source": "wikimedia",
+   "split": "train",
+   "votes": [
+    "Excellent",
+    "Moderate",
+    "Good",
+    "Moderate",
+    "Good"
+   ],
+   "counts": [
+    0,
+    2,
+    3
+   ],
+   "label": "Good/Excellent",
+   "tied": false,
+   "credit": {
+    "attribution": "Aimaimyi",
+    "license": "CC BY-SA 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Tokyo_Route_Sub_12_-01.jpg"
+   },
+   "image": "photos/wikimedia_16174177.jpg",
+   "thumb": "photos/wikimedia_16174177_t.jpg",
+   "ratio": 1.3333,
+   "pred": {
+    "visual": {
+     "label": "Good/Excellent",
+     "scores": [
+      0.0974,
+      0.1794,
+      0.7232
+     ],
+     "soft": [
+      0.3135,
+      0.4238,
+      0.2627
+     ],
+     "features": {
+      "frac_tree": 0.3517,
+      "frac_vegetation": 0.0494,
+      "frac_open_sky": 0.052,
+      "frac_street": 0.2504,
+      "frac_sidewalk": 0.0401,
+      "frac_building": 0.1952,
+      "frac_vehicle": 0.0133,
+      "frac_urban_furniture": 0.0026,
+      "frac_shade_structure": 0.0,
+      "frac_water": 0.0,
+      "sky_blue": 0.04,
+      "ground_shadow": 0.594
+     }
+    },
+    "image": {
+     "label": "Good/Excellent",
+     "raw_scores": [
+      0.1527,
+      0.3651,
+      0.4822
+     ],
+     "soft": [
+      0.0001,
+      0.3,
+      0.6999
+     ]
+    }
+   }
+  },
+  {
+   "id": "1eDqKtVAdvL_fSD65_ArBa2xD_ip0uV4h",
+   "title": "Street in Rio de Janeiro (3)",
+   "city": "Rio de Janeiro",
+   "scene": "street",
+   "source": "kartaview",
+   "split": "train",
+   "votes": [
+    "Good",
+    "Good",
+    "Moderate",
+    "Limited",
+    "Good"
+   ],
+   "counts": [
+    1,
+    1,
+    3
+   ],
+   "label": "Good/Excellent",
+   "tied": false,
+   "credit": {
+    "attribution": "© Grab and KartaView Contributors",
+    "license": "CC-BY-SA-4.0",
+    "url": "https://api.openstreetcam.org/2.0/photo/350964405"
+   },
+   "image": "photos/kartaview_350964405.jpg",
+   "thumb": "photos/kartaview_350964405_t.jpg",
+   "ratio": 1.7778,
+   "pred": {
+    "visual": {
+     "label": "Good/Excellent",
+     "scores": [
+      0.1653,
+      0.2015,
+      0.6331
+     ],
+     "soft": [
+      0.4711,
+      0.3388,
+      0.1901
+     ],
+     "features": {
+      "frac_tree": 0.2826,
+      "frac_vegetation": 0.0,
+      "frac_open_sky": 0.0643,
+      "frac_street": 0.2973,
+      "frac_sidewalk": 0.0534,
+      "frac_building": 0.2501,
+      "frac_vehicle": 0.0501,
+      "frac_urban_furniture": 0.0,
+      "frac_shade_structure": 0.0,
+      "frac_water": 0.0,
+      "sky_blue": 0.075,
+      "ground_shadow": 0.276
+     }
+    },
+    "image": {
+     "label": "Moderate",
+     "raw_scores": [
+      0.2347,
+      0.3866,
+      0.3787
+     ],
+     "soft": [
+      0.1501,
+      0.1501,
+      0.6998
+     ]
+    }
+   }
+  },
+  {
+   "id": "1xL46m3n_K1Mej7-ysoUz1XaV0Z5pNjRv",
+   "title": "Street in Sydney",
+   "city": "Sydney",
+   "scene": "street",
+   "source": "wikimedia",
+   "split": "train",
+   "votes": [
+    "Excellent",
+    "Limited",
+    "Moderate",
+    "Good",
+    "Good"
+   ],
+   "counts": [
+    1,
+    1,
+    3
+   ],
+   "label": "Good/Excellent",
+   "tied": false,
+   "credit": {
+    "attribution": "Xyxyzyz",
+    "license": "CC0",
+    "url": "https://commons.wikimedia.org/wiki/File:Sticker_art_in_Sydney_-_2025_4_14.jpg"
+   },
+   "image": "photos/wikimedia_161908722.jpg",
+   "thumb": "photos/wikimedia_161908722_t.jpg",
+   "ratio": 1.3333,
+   "pred": {
+    "visual": {
+     "label": "Good/Excellent",
+     "scores": [
+      0.2486,
+      0.1249,
+      0.6265
+     ],
+     "soft": [
+      0.5104,
+      0.2578,
+      0.2318
+     ],
+     "features": {
+      "frac_tree": 0.0,
+      "frac_vegetation": 0.0,
+      "frac_open_sky": 0.0095,
+      "frac_street": 0.0315,
+      "frac_sidewalk": 0.1618,
+      "frac_building": 0.7578,
+      "frac_vehicle": 0.0007,
+      "frac_urban_furniture": 0.0015,
+      "frac_shade_structure": 0.0,
+      "frac_water": 0.0,
+      "sky_blue": null,
+      "ground_shadow": 0.455
+     }
+    },
+    "image": {
+     "label": "Good/Excellent",
+     "raw_scores": [
+      0.2974,
+      0.2063,
+      0.4963
+     ],
+     "soft": [
+      0.15,
+      0.15,
+      0.7
+     ]
+    }
+   }
+  }
+ ],
+ "study_start": "1SeDeB8bnYf4vkW-AG-jZmRKL7Ir489ei",
+ "heldout": [
+  {
+   "id": "1Buv62mmzlPu_ZQDq6-CJb4A48uRnzFyz",
+   "title": "Park in Berlin",
+   "city": "Berlin",
+   "scene": "park",
+   "source": "wikimedia",
+   "split": "test",
+   "votes": [
+    "Poor",
+    "Limited",
+    "Poor",
+    "Limited",
+    "Poor"
+   ],
+   "counts": [
+    5,
+    0,
+    0
+   ],
+   "label": "Poor/Limited",
+   "tied": false,
+   "credit": {
+    "attribution": "Molgreen",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:20220721_xl_051937703_ZK-U_(Zentrum_f%C3%BCr_Kunst_und_Urbanistik).jpg"
+   },
+   "image": "photos/wikimedia_120996113.jpg",
+   "thumb": "photos/wikimedia_120996113_t.jpg",
+   "ratio": 0.75,
+   "kind": "agree",
+   "pred": {
+    "visual": {
+     "label": "Poor/Limited",
+     "soft": [
+      0.8354,
+      0.1088,
+      0.0558
+     ]
+    },
+    "image": {
+     "label": "Poor/Limited",
+     "soft": [
+      0.8064,
+      0.1178,
+      0.0758
+     ]
+    }
+   }
+  },
+  {
+   "id": "1y-IyvvS4BrHMGzj-_76wPJ-oEFqXm6Kt",
+   "title": "Street in Mexico City",
+   "city": "Mexico City",
+   "scene": "street",
+   "source": "kartaview",
+   "split": "test",
+   "votes": [
+    "Limited",
+    "Moderate",
+    "Good",
+    "Limited",
+    "Moderate"
+   ],
+   "counts": [
+    2,
+    2,
+    1
+   ],
+   "label": "Moderate",
+   "tied": true,
+   "credit": {
+    "attribution": "© Grab and KartaView Contributors",
+    "license": "CC-BY-SA-4.0",
+    "url": "https://api.openstreetcam.org/2.0/photo/8687830"
+   },
+   "image": "photos/kartaview_8687830.jpg",
+   "thumb": "photos/kartaview_8687830_t.jpg",
+   "ratio": 1.7778,
+   "kind": "split",
+   "pred": {
+    "visual": {
+     "label": "Moderate",
+     "soft": [
+      0.2298,
+      0.4828,
+      0.2874
+     ]
+    },
+    "image": {
+     "label": "Moderate",
+     "soft": [
+      0.1135,
+      0.4268,
+      0.4597
+     ]
+    }
+   }
+  },
+  {
+   "id": "1bPgOM3Thcg4WjdVRbb0I3cfB95xciPQY",
+   "title": "Plaza in Montpellier",
+   "city": "Montpellier",
+   "scene": "plaza",
+   "source": "wikimedia",
+   "split": "test",
+   "votes": [
+    "Excellent",
+    "Moderate",
+    "Good",
+    "Moderate",
+    "Excellent"
+   ],
+   "counts": [
+    0,
+    2,
+    3
+   ],
+   "label": "Good/Excellent",
+   "tied": false,
+   "credit": {
+    "attribution": "Peter from Salisbury, UK",
+    "license": "CC BY 2.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Place_Jean_Jaur%C3%A8s_(14593397017).jpg"
+   },
+   "image": "photos/wikimedia_74251923.jpg",
+   "thumb": "photos/wikimedia_74251923_t.jpg",
+   "ratio": 1.3333,
+   "kind": "rare",
+   "pred": {
+    "visual": {
+     "label": "Moderate",
+     "soft": [
+      0.3563,
+      0.4347,
+      0.209
+     ]
+    },
+    "image": {
+     "label": "Moderate",
+     "soft": [
+      0.4504,
+      0.2666,
+      0.283
+     ]
+    }
+   }
+  },
+  {
+   "id": "1q2gIXHfhT7uxznbpqBWdMkgqNgMUh-L6",
+   "title": "Street in Buenos Aires",
+   "city": "Buenos Aires",
+   "scene": "street",
+   "source": "wikimedia",
+   "split": "test",
+   "votes": [
+    "Excellent",
+    "Limited",
+    "Moderate",
+    "Poor",
+    "Moderate"
+   ],
+   "counts": [
+    2,
+    2,
+    1
+   ],
+   "label": "Moderate",
+   "tied": true,
+   "credit": {
+    "attribution": "Pedro Angelini from São Paulo, Brasil",
+    "license": "CC BY 2.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Centro_(3105387970).jpg"
+   },
+   "image": "photos/wikimedia_144656921.jpg",
+   "thumb": "photos/wikimedia_144656921_t.jpg",
+   "ratio": 0.7367,
+   "kind": "wrong",
+   "pred": {
+    "visual": {
+     "label": "Poor/Limited",
+     "soft": [
+      0.6672,
+      0.2271,
+      0.1057
+     ]
+    },
+    "image": {
+     "label": "Poor/Limited",
+     "soft": [
+      0.4269,
+      0.3241,
+      0.2491
+     ]
+    }
+   }
+  }
+ ]
+}

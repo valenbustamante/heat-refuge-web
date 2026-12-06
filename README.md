@@ -1,0 +1,275 @@
+# Heat Refuge Lab
+
+**ARI 410/510 Machine Learning** · Suleman Saddet, David Vargas, Valentina Bustamante
+
+**Live app:** _add the Cloud Run URL here after deployment_
+
+Data, models and training code: the companion repository **heat-refuge-model**,
+which also holds the dataset card (`DATASET_CARD.md`) and the model card
+(`MODEL_CARD.md`).
+
+---
+
+## Introduction
+
+During heat waves, people look for places to cool down: a shaded plaza, a park
+under trees, a covered bench. Heat Refuge Lab asks how well a street-level photo
+alone tells us whether a place *looks* like a good refuge from extreme heat.
+
+We collected 451 photos of streets, plazas and parks in 33 cities. Five people
+rated each one with the question *“Based only on what is visually observable,
+how suitable does this place appear as a refuge from extreme heat?”* (Poor,
+Limited, Moderate, Good, Excellent). People often disagree, so the system gives
+two answers for every photo:
+
+- **One class** (the *hard label*): Poor/Limited, Moderate or Good/Excellent.
+- **The expected split of opinions** (the *soft label*): what share of five
+  people would pick each class.
+
+The website lets you rate a photo yourself and compare with the five raters,
+try both models on our photos or on your own, and read the main results. It
+estimates **perceived** suitability. It does not measure temperature or safety.
+
+## Usage
+
+### In the browser
+
+Open the live app. It has three pages:
+
+1. **The Study:** rate a photo, see what the five people said, and see how
+   their ratings become the two training targets.
+2. **Experiment:** pick one of 36 example photos or upload your own, choose
+   *Measurements* or *Pixels*, and press **Run the models**. For example photos,
+   **Compare with what people said** shows the real ratings.
+3. **Results:** agreement between raters, model scores and limitations.
+
+### Run it yourself
+
+With Python 3.11, from this folder:
+
+```bash
+pip install -r requirements.txt
+uvicorn server:app --port 8000
+```
+
+Then open <http://localhost:8000>. The first photo prediction downloads the
+ResNet50 weights (~100 MB) once.
+
+With Docker:
+
+```bash
+docker build -t heat-refuge-lab .
+docker run -p 8080:8080 heat-refuge-lab
+```
+
+Then open <http://localhost:8080>.
+
+### Deploy (Google Cloud Run)
+
+```bash
+gcloud run deploy heat-refuge-lab --source . --region us-central1 \
+  --memory 2Gi --cpu 1 --min-instances 0 --max-instances 2 --allow-unauthenticated
+```
+
+Cloud Run builds the `Dockerfile`, which bakes in the ResNet50 weights. With
+`--min-instances 0`, nothing runs while nobody is using the app. No API keys or
+secrets are needed.
+
+### API
+
+| Endpoint | Input | Models |
+| --- | --- | --- |
+| `POST /api/predict` | multipart field `file`: a JPG, PNG or WebP photo (≤ 15 MB) | Distilled ResNet50 + Soft spatial Ridge |
+| `POST /api/predict/measurements` | JSON with any of the 12 visual fractions (0–1) | Balanced random forest + Soft visual Ridge |
+| `GET /api/health` | — | — |
+
+Interactive documentation is served at `/api/docs`.
+
+```python
+import requests
+
+URL = 'http://localhost:8000'   # or the live app URL
+
+with open('street.jpg', 'rb') as photo:
+    print(requests.post(f'{URL}/api/predict', files={'file': photo}).json())
+
+print(requests.post(f'{URL}/api/predict/measurements',
+                    json={'frac_tree': 0.31, 'frac_open_sky': 0.05, 'frac_street': 0.03}).json())
+```
+
+Example response for a photo:
+
+```json
+{
+  "pathway": "photo",
+  "label": "Poor/Limited",
+  "soft_distribution": {"Poor/Limited": 0.2997, "Moderate": 0.5498, "Good/Excellent": 0.1505},
+  "expected_agreement": 0.2997,
+  "raw_scores": {"Poor/Limited": 0.5339, "Moderate": 0.4385, "Good/Excellent": 0.0276},
+  "elapsed_ms": 185
+}
+```
+
+**How to read it.** `label` is the single class. `soft_distribution` is the
+expected share of five raters per class. `expected_agreement` is that share for
+the predicted class, and it is the confidence score: 0.8 means about four in
+five people would agree with the label, and 0.3 means the photo is likely to
+divide people. The example above is the porch photo on The Study page. The hard
+model says Poor/Limited, but the soft model expects most raters to say Moderate.
+The real five raters split 2 · 2 · 1, so both outputs describe a contested
+scene. `raw_scores` (photo) and `class_scores` (measurements) are the hard
+model's own per-class scores.
+
+Bad input gets a clear message and an HTTP error code, never a crash. This
+covers no file, an empty file, a file that isn't an image, an unsupported
+format, a file over 15 MB, a tiny image, unknown measurement names, and values
+outside 0–1.
+
+### Example inputs
+
+The Experiment page includes 36 example photos with the five real ratings,
+among them:
+
+- **Lakeside park:** all five raters say Good/Excellent, and so do both models.
+- **Heritage Square porch:** a 2 · 2 · 1 split. The hard label comes from the
+  tie rule; the forest says Moderate and the image model Poor/Limited.
+- **Street with parked cars:** a split between Poor/Limited and Good/Excellent
+  that the tie rule resolves to Moderate.
+
+The Results page shows four test photos the models never trained on: a clear
+case, a tie, a rare Good/Excellent scene that both models miss, and a boundary
+case.
+
+### Speed
+
+On a laptop CPU, a photo takes about 0.1–0.2 s once the model is loaded. The
+first request after start-up also loads ResNet50 (a few seconds). Measurements
+take about 35–70 ms. Record the times measured on the deployed app here.
+
+## Documentation
+
+### How a request becomes an answer
+
+```mermaid
+flowchart LR
+    A[Photo upload] --> B[Rotate, pad to 320x320]
+    B --> C[Frozen ResNet50<br/>layout, texture, colour features]
+    C --> D[Distilled ResNet50 head]
+    C --> E[Soft spatial Ridge]
+    M[12 visual fractions<br/>of a dataset photo] --> F[Balanced random forest]
+    M --> G[Soft visual Ridge]
+    D --> H[One class]
+    F --> H
+    E --> I[Expected split of opinions]
+    G --> I
+```
+
+- **Pixels pathway** (works for any photo). The photo goes through
+  torchvision's ImageNet ResNet50, which is never retrained. Its features are
+  pooled by top, middle and bottom bands, plus colour summaries. A distilled
+  kernel ridge head picks one class. During training it learned from the hard
+  labels, the vote shares and the random forest's predictions. A separate
+  ridge regression estimates the split of opinions.
+- **Measurements pathway** (dataset photos or values you supply). Twelve
+  fractions describe how much of the image is tree canopy, vegetation, sky,
+  street, sidewalk, buildings, vehicles, street furniture, shade structures and
+  water, plus blue-sky and ground-shadow scores. A class-balanced random forest
+  (300 trees) picks one class, and a ridge regression estimates the split.
+- The two models in each pathway are trained separately. The split is not the
+  first model's confidence, so the two outputs can point to different classes.
+- **Example photos:** their predictions and ratings are precomputed in
+  `static/data/site.json` by `heat_refuge/export_web.py` (model repository) with
+  the same saved models. Uploads and API calls run live.
+- **Frameworks:** FastAPI + Uvicorn (server), PyTorch / torchvision (ResNet50),
+  scikit-learn (forest, ridge models), plain HTML/CSS/JavaScript (interface).
+
+### Test results (91 photos)
+
+| Model | Accuracy | Macro-F1 |
+| --- | ---: | ---: |
+| Always “Poor/Limited” (baseline) | 0.681 | 0.270 |
+| Balanced random forest | **0.747** | **0.573** |
+| Distilled ResNet50 | **0.747** | 0.515 |
+
+| Soft-label model | Jensen–Shannon divergence ↓ |
+| --- | ---: |
+| Same average split for every photo (baseline) | 0.149 |
+| Soft visual Ridge | **0.114** |
+| Soft spatial Ridge | 0.127 |
+
+### Choosing the approach
+
+| Candidate | Test macro-F1 | Test accuracy | Time per prediction (CPU) | Size | Input |
+| --- | ---: | ---: | --- | ---: | --- |
+| **Balanced random forest** (Mohammad Hassan) | **0.573** | **0.747** | ~35 ms | 2.3 MB | 12 measurements |
+| **Distilled ResNet50** | 0.515 | **0.747** | ~100 ms + model load | 16 MB + ResNet50 | any photo |
+| Logistic regression on pixels | 0.529 | 0.615 | ~10 ms | < 1 MB | any photo |
+| MLP on colour histograms | 0.369 | 0.670 | ~5 ms | < 1 MB | any photo |
+| LLM pilot (ChatGPT) | — | 0.538 (13 photos) | seconds | paid API | any photo |
+
+The balanced random forest, which won the class competition (private
+macro-F1 0.671), has the best macro-F1 and is tiny, free and fast on a CPU.
+Because it needs the 12 measurements, the system adds the distilled ResNet50
+head so anyone can try their own photo. That head learned from the forest, needs
+only the pixels, matches the forest's accuracy and runs on a free CPU instance.
+The full leaderboard and comparison are in `MODEL_CARD.md` in
+heat-refuge-model.
+
+### Files
+
+```
+server.py         FastAPI app: static site + /api endpoints, input validation
+inference.py      ResNet50 encoder and the prediction code for both pathways
+models/           the four trained models (from heat-refuge-model)
+static/           the website: index.html, assets/app.js, assets/site.css,
+                  data/site.json (example data), photos/ (resized example photos)
+Dockerfile        container for Cloud Run or any Docker host
+requirements.txt  pinned Python packages
+```
+
+## Contributions
+
+- **Our team** (Suleman Saddet, David Vargas, Valentina Bustamante): task
+  definition, photo selection, annotation set-up in Label Studio and
+  collection of 2,255 ratings, agreement analysis and ground-truth rule, the
+  Kaggle competition, the image models (ResNet50 features, distilled head, soft
+  heads), the evaluation, this web app and the documentation.
+- **Mohammad Hassan** (classmate): the balanced random forest approach (his
+  Phase 2b competition entry), used as the measurements model and as the
+  teacher for the distilled ResNet50 head.
+- **Annotators:** everyone who rated photos in Label Studio.
+- **Existing tools:** torchvision's pretrained ResNet50, scikit-learn, PyTorch,
+  FastAPI; photos from Wikimedia Commons, KartaView and Panoramax contributors
+  (credited per photo in the app footer).
+- Parts of the code and documentation were written with the help of AI coding
+  assistants and reviewed by the team.
+
+## Limitations
+
+- **It judges appearance, not heat.** The answers describe how a place looks to
+  people. They say nothing about temperature, heat exposure, thermal comfort or
+  safety. Do not use the app for heat-safety or emergency decisions.
+- **Contested scenes are the hardest.** Test photos the forest gets wrong have a
+  mean rating disagreement (entropy) of 0.72, against 0.43 for those it gets
+  right. Of the 17 test photos both models miss, 13 are Moderate. On scenes like
+  these, the five raters split too, so check the expected split, not only the
+  class.
+- **Favourable places are under-predicted.** The most common error is calling a
+  Moderate place Poor/Limited (14 of 23 forest errors). Only 29 of 451 photos
+  are Good/Excellent, so the models find 2 (forest) and 1 (distilled) of the 6
+  in the test split.
+- **Photos like the dataset work best.** Daytime, outdoor, street-level photos
+  of streets, plazas and parks. Indoor, aerial, night-time or heavily edited
+  photos are outside what the models learned, and the app cannot tell when a
+  photo is out of scope.
+- **Uploads have no human reference.** Nobody has rated your photo, so the
+  output is the models' estimate only.
+- **Measurements need the 12 fractions.** They exist for the dataset photos; the
+  tool that computed them is not part of this system, so uploads use the pixels
+  pathway.
+
+## Licences
+
+Code and models: MIT (see [LICENSE](LICENSE)). Ratings and labels: CC BY 4.0.
+Each photo keeps its own licence and attribution, listed in the app footer
+(*Photo credits*) and in `static/data/site.json`.

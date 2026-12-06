@@ -1,0 +1,106 @@
+"""Heat Refuge Lab web server: the static site plus a small prediction API.
+
+    uvicorn server:app --port 8000
+
+Endpoints
+    GET  /api/health                  is the server up, are the models loaded
+    POST /api/predict                 multipart file "file": a JPG, PNG or WebP photo
+    POST /api/predict/measurements    JSON object with any of the 12 visual fractions (0–1)
+
+Uploaded photos are processed in memory and never written to disk.
+"""
+import io
+import logging
+import math
+import os
+import threading
+import time
+from pathlib import Path
+
+import torch
+from fastapi import Body, FastAPI, File, HTTPException, UploadFile
+from fastapi.staticfiles import StaticFiles
+from PIL import Image, UnidentifiedImageError
+
+from inference import VISUAL_FEATURES, HeatRefugePredictor
+
+STATIC = Path(__file__).resolve().parent / 'static'
+MAX_BYTES = 15 * 1024 * 1024
+MAX_PIXELS = 40_000_000
+
+log = logging.getLogger('heat-refuge-lab')
+app = FastAPI(title='Heat Refuge Lab API', version='1.0', docs_url='/api/docs', redoc_url=None)
+torch.set_num_threads(int(os.environ.get('TORCH_THREADS', '2')))
+Image.MAX_IMAGE_PIXELS = MAX_PIXELS
+_predictor = None
+_lock = threading.Lock()
+
+
+def predictor():
+    global _predictor
+    with _lock:
+        if _predictor is None:
+            _predictor = HeatRefugePredictor()
+        return _predictor
+
+
+@app.get('/api/health')
+def health():
+    return {'status': 'ok', 'upload': True, 'models_loaded': _predictor is not None}
+
+
+@app.post('/api/predict')
+def predict_photo(file: UploadFile = File(None)):
+    """Predict from a street-level photo (Distilled ResNet50 + Soft spatial Ridge)."""
+    if file is None:
+        raise HTTPException(400, 'No photo received. Send a JPG, PNG or WebP file in the "file" field.')
+    data = file.file.read(MAX_BYTES + 1)
+    if not data:
+        raise HTTPException(400, 'The uploaded file is empty.')
+    if len(data) > MAX_BYTES:
+        raise HTTPException(413, 'The photo is larger than 15 MB. Please upload a smaller file.')
+    try:
+        with Image.open(io.BytesIO(data)) as raw:
+            if raw.format not in {'JPEG', 'PNG', 'WEBP'}:
+                raise HTTPException(415, f'{raw.format} files are not supported. Use JPG, PNG or WebP.')
+            raw.load()
+            image = raw.copy()
+    except HTTPException:
+        raise
+    except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError):
+        raise HTTPException(415, 'This file could not be read as a photo. Use a JPG, PNG or WebP file.')
+    if min(image.size) < 32:
+        raise HTTPException(422, 'The photo is too small. Use an image at least 32 pixels on each side.')
+    start = time.perf_counter()
+    try:
+        result = predictor().from_photo(image)
+    except Exception:
+        log.exception('Photo prediction failed')
+        raise HTTPException(500, 'The model could not process this photo. Please try another one.')
+    return {'pathway': 'photo', **result, 'elapsed_ms': round((time.perf_counter() - start) * 1000)}
+
+
+@app.post('/api/predict/measurements')
+def predict_measurements(values: dict = Body(..., examples=[{'frac_tree': 0.31, 'frac_open_sky': 0.05, 'frac_street': 0.03}])):
+    """Predict from the 12 visual fractions (Balanced random forest + Soft visual Ridge)."""
+    if not values:
+        raise HTTPException(400, f'Send a JSON object with at least one of: {", ".join(VISUAL_FEATURES)}.')
+    unknown = sorted(set(values) - set(VISUAL_FEATURES))
+    if unknown:
+        raise HTTPException(422, f'Unknown measurement(s): {", ".join(unknown)}. Allowed: {", ".join(VISUAL_FEATURES)}.')
+    clean = {}
+    for name, value in values.items():
+        if value is None:
+            continue
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or not 0 <= value <= 1:
+            raise HTTPException(422, f'"{name}" must be a number between 0 and 1 (a share of the image).')
+        clean[name] = float(value)
+    start = time.perf_counter()
+    result = predictor().from_measurements(clean)
+    return {'pathway': 'measurements', **result,
+            'imputed': [n for n in VISUAL_FEATURES if n not in clean],
+            'elapsed_ms': round((time.perf_counter() - start) * 1000)}
+
+
+# Mounted last so /api/* takes precedence. html=True serves index.html at "/".
+app.mount('/', StaticFiles(directory=STATIC, html=True), name='site')
