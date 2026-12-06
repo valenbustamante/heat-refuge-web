@@ -4,9 +4,10 @@
 
 **Live app:** _add the Cloud Run URL here after deployment_
 
-Data, models and training code: the companion repository **heat-refuge-model**,
-which also holds the dataset card (`DATASET_CARD.md`) and the model card
-(`MODEL_CARD.md`).
+Data, models and training code: [heat-refuge-model](https://github.com/valenbustamante/heat-refuge-model), with the
+[dataset card](https://github.com/valenbustamante/heat-refuge-model/blob/main/DATASET_CARD.md), the
+[model card](https://github.com/valenbustamante/heat-refuge-model/blob/main/MODEL_CARD.md) and
+[every model we tried](https://github.com/valenbustamante/heat-refuge-model/blob/main/exploratory/README.md).
 
 ---
 
@@ -212,8 +213,8 @@ macro-F1 0.671), has the best macro-F1 and is tiny, free and fast on a CPU.
 Because it needs the 12 measurements, the system adds the distilled ResNet50
 head so anyone can try their own photo. That head learned from the forest, needs
 only the pixels, matches the forest's accuracy and runs on a free CPU instance.
-The full leaderboard and comparison are in `MODEL_CARD.md` in
-heat-refuge-model.
+The full leaderboard and comparison are in the
+[model card](https://github.com/valenbustamante/heat-refuge-model/blob/main/MODEL_CARD.md).
 
 ### Files
 
