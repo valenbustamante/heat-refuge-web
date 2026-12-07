@@ -54,7 +54,8 @@ uvicorn server:app --port 8000
 ```
 
 Then open <http://localhost:8000>. The first photo prediction downloads the
-ResNet50 weights (~100 MB) once.
+ResNet50 weights (~100 MB) once, and the first *Measurements* run on an upload
+downloads the UperNet-ConvNeXt segmentation weights (~330 MB) once.
 
 With Docker:
 
@@ -69,10 +70,11 @@ Then open <http://localhost:8080>.
 
 ```bash
 gcloud run deploy heat-refuge-lab --source . --region us-central1 \
-  --memory 2Gi --cpu 1 --min-instances 0 --max-instances 2 --allow-unauthenticated
+  --memory 4Gi --cpu 1 --min-instances 0 --max-instances 2 --allow-unauthenticated
 ```
 
-Cloud Run builds the `Dockerfile`, which bakes in the ResNet50 weights. With
+Cloud Run builds the `Dockerfile`, which bakes in the ResNet50 and segmentation
+weights. Segmenting one photo peaks at about 3.3 GiB of RAM, hence 4 GiB. With
 `--min-instances 0`, nothing runs while nobody is using the app. No API keys or
 secrets are needed.
 
@@ -81,6 +83,7 @@ secrets are needed.
 | Endpoint | Input | Models |
 | --- | --- | --- |
 | `POST /api/predict` | multipart field `file`: a JPG, PNG or WebP photo (≤ 15 MB) | Distilled ResNet50 + Soft spatial Ridge |
+| `POST /api/predict/measure` | same upload as `/api/predict` | UperNet-ConvNeXt segmentation → 12 visual fractions → Balanced random forest + Soft visual Ridge |
 | `POST /api/predict/measurements` | JSON with any of the 12 visual fractions (0–1) | Balanced random forest + Soft visual Ridge |
 | `GET /api/health` | — | — |
 
@@ -145,7 +148,9 @@ case.
 
 On a laptop CPU, a photo takes about 0.1–0.2 s once the model is loaded. The
 first request after start-up also loads ResNet50 (a few seconds). Measurements
-take about 35–70 ms. Record the times measured on the deployed app here.
+take about 35–70 ms. Measuring an uploaded photo (`/api/predict/measure`)
+takes about 3.5 s, plus about 1.5 s to load the segmentation model on the
+first request; these requests run one at a time. Record the times measured on the deployed app here.
 
 ## Documentation
 
@@ -157,7 +162,9 @@ flowchart LR
     B --> C[Frozen ResNet50<br/>layout, texture, colour features]
     C --> D[Distilled ResNet50 head]
     C --> E[Soft spatial Ridge]
-    M[12 visual fractions<br/>of a dataset photo] --> F[Balanced random forest]
+    A --> S[UperNet-ConvNeXt<br/>segmentation, 576x576]
+    S --> M
+    M[12 visual fractions] --> F[Balanced random forest]
     M --> G[Soft visual Ridge]
     D --> H[One class]
     F --> H
@@ -171,17 +178,26 @@ flowchart LR
   kernel ridge head picks one class. During training it learned from the hard
   labels, the vote shares and the random forest's predictions. A separate
   ridge regression estimates the split of opinions.
-- **Measurements pathway** (dataset photos or values you supply). Twelve
+- **Measurements pathway** (any photo, or values you supply). Twelve
   fractions describe how much of the image is tree canopy, vegetation, sky,
   street, sidewalk, buildings, vehicles, street furniture, shade structures and
-  water, plus blue-sky and ground-shadow scores. A class-balanced random forest
-  (300 trees) picks one class, and a ridge regression estimates the split.
+  water, plus blue-sky and ground-shadow scores. They are saved for dataset
+  photos; for an uploaded photo, UperNet-ConvNeXt (ADE20K, MIT licence) labels
+  every pixel and each fraction is the share of a group of its classes
+  (`heat_refuge/measure.py` in the model repository, mirrored in
+  `inference.py`). `sky_blue` and `ground_shadow` are null when too little sky
+  or ground is visible; the forest fills them with the training median. A
+  class-balanced random forest (300 trees) picks one class, and a ridge
+  regression estimates the split. On the 86 test photos that can still be
+  downloaded, re-measured features give accuracy 0.756 and macro-F1 0.589,
+  against 0.744 and 0.583 with the saved ones.
 - The two models in each pathway are trained separately. The split is not the
   first model's confidence, so the two outputs can point to different classes.
 - **Example photos:** their predictions and ratings are precomputed in
   `static/data/site.json` by `heat_refuge/export_web.py` (model repository) with
   the same saved models. Uploads and API calls run live.
 - **Frameworks:** FastAPI + Uvicorn (server), PyTorch / torchvision (ResNet50),
+  Hugging Face Transformers (segmentation),
   scikit-learn (forest, ridge models), plain HTML/CSS/JavaScript (interface).
 
 ### Test results (91 photos)
