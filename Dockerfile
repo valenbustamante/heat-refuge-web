@@ -6,6 +6,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PORT=8080 \
     TORCH_HOME=/app/.torch \
+    HF_HOME=/app/.hf \
     TORCH_THREADS=2
 
 WORKDIR /app
@@ -18,6 +19,10 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # Bake the ImageNet ResNet50 weights into the image so the first prediction needs no download.
 RUN python -c "from torchvision.models import resnet50, ResNet50_Weights; resnet50(weights=ResNet50_Weights.IMAGENET1K_V2)"
+# Same for the UperNet-ConvNeXt segmentation model (~0.33 GB), then never call Hugging Face at run time.
+RUN python -c "from transformers import AutoImageProcessor as P, AutoModelForSemanticSegmentation as M; \
+    P.from_pretrained('openmmlab/upernet-convnext-small'); M.from_pretrained('openmmlab/upernet-convnext-small')"
+ENV HF_HUB_OFFLINE=1
 
 COPY server.py inference.py ./
 COPY models ./models

@@ -5,10 +5,18 @@ soft-label model (estimated share of five raters choosing each class):
 
 * photo         any photo → frozen ResNet50 → Distilled ResNet50 + Soft spatial Ridge
 * measurements  12 visual fractions → Balanced random forest + Soft visual Ridge
+                For an uploaded photo, UperNet-ConvNeXt segmentation measures the
+                12 fractions first (photo → Segmenter → measurements pathway).
 
 The models in models/ were trained with the heat-refuge-model repository
-(heat_refuge/train_*.py). This file mirrors its encoder and prediction code.
+(heat_refuge/train_*.py). This file mirrors its encoder, its segmentation
+(heat_refuge/measure.py) and its prediction code.
+
+    python inference.py              self-check of the measurement logic (no weights needed)
+    python inference.py photo.jpg    measure a photo and run the forest on it
 """
+import math
+import sys
 from pathlib import Path
 
 import joblib
@@ -90,6 +98,69 @@ def _result(label, soft, scores_name, scores):
     }
 
 
+# ---------------------------------------------------------------- segmentation → 12 measurements
+# Port of heat_refuge/measure.py (model repo); keep the two identical, the forest was trained on these values.
+SEG_MODEL = 'openmmlab/upernet-convnext-small'
+# 576 px instead of the default 512: the stride-32 feature map (18x18) must divide by the
+# pyramid pool sizes (1, 2, 3, 6). Changing it changes the measurements.
+SEG_SIZE = 576
+# frac_<group> -> ADE20K classes whose pixel shares are summed.
+GROUPS = {
+    'tree': ['tree', 'palm'],
+    'vegetation': ['grass', 'plant', 'flower', 'field'],
+    'open_sky': ['sky'],
+    'street': ['road'],
+    'sidewalk': ['sidewalk', 'path'],
+    'building': ['building', 'house', 'skyscraper', 'wall'],
+    'vehicle': ['car', 'bus', 'truck', 'van', 'minibike', 'bicycle'],
+    'urban_furniture': ['bench', 'chair', 'seat', 'table', 'streetlight', 'ashcan', 'booth'],
+    'shade_structure': ['awning', 'canopy', 'tent'],
+    'water': ['water', 'fountain', 'swimming pool', 'river', 'lake', 'sea'],
+}
+GROUND = ['road', 'sidewalk', 'path', 'earth', 'floor']
+
+
+def pixel_stats(rgb, mask, sky_ids, ground_ids):
+    """rgb: HxWx3 floats in [0, 1] aligned with the class mask. Returns (sky_blue, ground_shadow),
+    each NaN when its region covers too little of the image to measure."""
+    sky, ground = np.isin(mask, sky_ids), np.isin(mask, ground_ids)
+    sky_blue = float((rgb[sky, 2] - rgb[sky, 0]).mean()) if sky.mean() >= .02 else math.nan
+    # Shadowed ground is much darker than sunlit ground of the same material.
+    lum = rgb[ground].max(axis=1)
+    ground_shadow = float((lum < .5 * np.percentile(lum, 90)).mean()) if ground.mean() >= .03 else math.nan
+    return sky_blue, ground_shadow
+
+
+def measurements(class_frac, sky_blue, ground_shadow):
+    """class_frac: {ADE20K class: pixel share}. Returns the 12 values, rounded as in the dataset."""
+    row = {f'frac_{g}': round(sum(class_frac.get(c, 0.0) for c in classes), 4) for g, classes in GROUPS.items()}
+    row['sky_blue'], row['ground_shadow'] = round(sky_blue, 3), round(ground_shadow, 3)
+    return {name: row[name] for name in VISUAL_FEATURES}
+
+
+class Segmenter:
+    """UperNet-ConvNeXt trained on ADE20K (MIT licence), on CPU. Peaks at ~3.3 GiB RAM per photo."""
+
+    def __init__(self):
+        from transformers import AutoImageProcessor, AutoModelForSemanticSegmentation
+
+        self.processor = AutoImageProcessor.from_pretrained(SEG_MODEL, size={'height': SEG_SIZE, 'width': SEG_SIZE})
+        self.model = AutoModelForSemanticSegmentation.from_pretrained(SEG_MODEL).eval()
+        self.names = [self.model.config.id2label[i].strip() for i in range(self.model.config.num_labels)]
+        self.sky_ids = [self.names.index('sky')]
+        self.ground_ids = [self.names.index(c) for c in GROUND]
+
+    @torch.inference_mode()
+    def measure(self, image):
+        """One PIL image → dict of the 12 values (sky_blue / ground_shadow may be NaN)."""
+        image = ImageOps.exif_transpose(image).convert('RGB')
+        mask = self.model(**self.processor(images=[image], return_tensors='pt')).logits.argmax(1)[0]
+        counts = torch.bincount(mask.flatten(), minlength=len(self.names)) / mask.numel()
+        rgb = np.asarray(image.resize((SEG_SIZE, SEG_SIZE)), dtype=np.float32) / 255
+        return measurements(dict(zip(self.names, counts.tolist())),
+                            *pixel_stats(rgb, mask.numpy(), self.sky_ids, self.ground_ids))
+
+
 # ---------------------------------------------------------------- predictor
 class HeatRefugePredictor:
     def __init__(self, models_dir=MODELS):
@@ -99,12 +170,19 @@ class HeatRefugePredictor:
         self.distilled = joblib.load(models_dir / 'resnet_distilled.joblib')
         self.soft_spatial = joblib.load(models_dir / 'soft_spatial.joblib')
         self._encoder = None
+        self._segmenter = None
 
     @property
     def encoder(self):
         if self._encoder is None:
             self._encoder = Encoder()
         return self._encoder
+
+    @property
+    def segmenter(self):
+        if self._segmenter is None:
+            self._segmenter = Segmenter()
+        return self._segmenter
 
     def from_photo(self, image):
         """One PIL image → Distilled ResNet50 label (raw ridge scores) + soft spatial distribution."""
@@ -124,3 +202,34 @@ class HeatRefugePredictor:
         proba = self.forest.predict_proba(frame)[0]
         soft = _normalise(self.soft_visual['pipeline'].predict(frame[self.soft_visual['features']]))[0]
         return _result(LABELS[int(proba.argmax())], soft, 'class_scores', proba)
+
+    def measure_photo(self, image):
+        """One PIL image → its 12 measurements (NaN as None) + forest label + soft visual distribution."""
+        values = self.segmenter.measure(image)
+        return {'measurements': {k: None if math.isnan(v) else v for k, v in values.items()},
+                **self.from_measurements(values)}
+
+
+def _self_check():
+    """Blue sky over a grey road whose bottom 2 of 5 rows are in shadow (from the model repo's check_measure)."""
+    mask = np.zeros((10, 10), int)
+    mask[5:] = 1
+    rgb = np.zeros((10, 10, 3), np.float32)
+    rgb[:5] = [.3, .5, .9]
+    rgb[5:] = .6
+    rgb[8:] = .2
+    sky_blue, ground_shadow = pixel_stats(rgb, mask, [0], [1])
+    assert sky_blue > .5 and abs(ground_shadow - .4) < 1e-6, (sky_blue, ground_shadow)
+    assert math.isnan(pixel_stats(rgb, np.ones((10, 10), int), [0], [1])[0])  # no sky visible
+    row = measurements({'tree': .2, 'palm': .05, 'road': .3, 'car': .05}, sky_blue, ground_shadow)
+    assert list(row) == VISUAL_FEATURES and row['frac_tree'] == .25 and row['frac_water'] == 0, row
+    print('ok')
+
+
+if __name__ == '__main__':
+    if len(sys.argv) > 1:
+        import json
+        with Image.open(sys.argv[1]) as photo:
+            print(json.dumps(HeatRefugePredictor().measure_photo(photo), indent=1))
+    else:
+        _self_check()

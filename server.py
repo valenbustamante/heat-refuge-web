@@ -5,6 +5,7 @@
 Endpoints
     GET  /api/health                  is the server up, are the models loaded
     POST /api/predict                 multipart file "file": a JPG, PNG or WebP photo
+    POST /api/predict/measure         same upload, measured by segmentation, then the random forest
     POST /api/predict/measurements    JSON object with any of the 12 visual fractions (0–1)
 
 Uploaded photos are processed in memory and never written to disk.
@@ -34,6 +35,9 @@ torch.set_num_threads(int(os.environ.get('TORCH_THREADS', '2')))
 Image.MAX_IMAGE_PIXELS = MAX_PIXELS
 _predictor = None
 _lock = threading.Lock()
+# ponytail: one segmentation at a time, because each peaks at ~3.3 GiB and two at once would exhaust a
+# 4 GiB instance; concurrent uploads queue (~3.5 s each). Upgrade: a separate segmentation service.
+_seg_lock = threading.Lock()
 
 
 def predictor():
@@ -49,9 +53,8 @@ def health():
     return {'status': 'ok', 'upload': True, 'models_loaded': _predictor is not None}
 
 
-@app.post('/api/predict')
-def predict_photo(file: UploadFile = File(None)):
-    """Predict from a street-level photo (Distilled ResNet50 + Soft spatial Ridge)."""
+def read_photo(file):
+    """Validate an upload and return it as a PIL image, or raise an HTTP error with a clear message."""
     if file is None:
         raise HTTPException(400, 'No photo received. Send a JPG, PNG or WebP file in the "file" field.')
     data = file.file.read(MAX_BYTES + 1)
@@ -71,6 +74,13 @@ def predict_photo(file: UploadFile = File(None)):
         raise HTTPException(415, 'This file could not be read as a photo. Use a JPG, PNG or WebP file.')
     if min(image.size) < 32:
         raise HTTPException(422, 'The photo is too small. Use an image at least 32 pixels on each side.')
+    return image
+
+
+@app.post('/api/predict')
+def predict_photo(file: UploadFile = File(None)):
+    """Predict from a street-level photo (Distilled ResNet50 + Soft spatial Ridge)."""
+    image = read_photo(file)
     start = time.perf_counter()
     try:
         result = predictor().from_photo(image)
@@ -78,6 +88,21 @@ def predict_photo(file: UploadFile = File(None)):
         log.exception('Photo prediction failed')
         raise HTTPException(500, 'The model could not process this photo. Please try another one.')
     return {'pathway': 'photo', **result, 'elapsed_ms': round((time.perf_counter() - start) * 1000)}
+
+
+@app.post('/api/predict/measure')
+def predict_photo_measured(file: UploadFile = File(None)):
+    """Measure the 12 visual fractions of a photo (UperNet-ConvNeXt segmentation), then predict
+    from them (Balanced random forest + Soft visual Ridge). Unmeasurable values are null."""
+    image = read_photo(file)
+    start = time.perf_counter()
+    try:
+        with _seg_lock:
+            result = predictor().measure_photo(image)
+    except Exception:
+        log.exception('Measured photo prediction failed')
+        raise HTTPException(500, 'The model could not process this photo. Please try another one.')
+    return {'pathway': 'photo_measurements', **result, 'elapsed_ms': round((time.perf_counter() - start) * 1000)}
 
 
 @app.post('/api/predict/measurements')
