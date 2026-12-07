@@ -10,11 +10,11 @@ const CVAR = ['var(--c-poor)', 'var(--c-mod)', 'var(--c-good)'];
 const PATHWAYS = {
   visual: {
     name: 'Measurements', hard: 'Balanced random forest', soft: 'Soft visual Ridge',
-    hint: 'Uses 12 measurements saved for each of our photos: how much tree, sky, street, shade and so on. Random forest approach by Mohammad Hassan.',
+    hint: 'Uses 12 measurements of the photo: how much tree, sky, street, shade and so on. They are saved for our photos; yours is measured first by a segmentation network, which takes a few seconds. Random forest approach by Mohammad Hassan.',
   },
   image: {
     name: 'Pixels', hard: 'Distilled ResNet50', soft: 'Soft spatial Ridge',
-    hint: 'Looks at the photo itself through a pretrained ResNet50 network. Also works for your own photos.',
+    hint: 'Looks at the photo itself through a pretrained ResNet50 network.',
   },
 };
 const FEATURES = {
@@ -279,7 +279,7 @@ function modelsHTML() {
 
 // ================================================================= EXPERIMENT
 const EX = { mode: 'dataset', id: null, pathway: 'visual', upload: null, uploadSeq: 0, result: null, resultKey: null, running: false, error: null, compare: false, token: 0 };
-const exKey = () => (EX.mode === 'dataset' ? `d:${EX.id}:${EX.pathway}` : `u:${EX.uploadSeq}:image`);
+const exKey = () => (EX.mode === 'dataset' ? `d:${EX.id}:${EX.pathway}` : `u:${EX.uploadSeq}:${EX.pathway}`);
 
 function invalidate() {
   EX.token += 1;
@@ -333,14 +333,13 @@ function renderInput() {
 }
 
 function renderControls() {
-  const upload = EX.mode === 'upload';
   const ready = EX.mode === 'dataset' || (API.upload && EX.upload);
   document.getElementById('ex-controls').innerHTML = `
     <div class="label">How should the models look at the photo?</div>
     <div class="seg" role="group" aria-label="Model input">
-      ${['visual', 'image'].map((k) => `<button data-pathway="${k}" aria-pressed="${EX.pathway === k}" ${upload && k === 'visual' ? 'disabled title="Only available for our photos"' : ''}>${PATHWAYS[k].name}</button>`).join('')}
+      ${['visual', 'image'].map((k) => `<button data-pathway="${k}" aria-pressed="${EX.pathway === k}">${PATHWAYS[k].name}</button>`).join('')}
     </div>
-    <p class="hint">${upload ? 'Your photo is read from its pixels. The 12 measurements only exist for our photos.' : esc(PATHWAYS[EX.pathway].hint)}</p>
+    <p class="hint">${esc(PATHWAYS[EX.pathway].hint)}</p>
     <button class="btn primary wide" data-action="run" style="margin-top:1.2rem" ${ready && !EX.running ? '' : 'disabled'}>Run the models</button>`;
 }
 
@@ -376,7 +375,7 @@ function renderOut() {
   }
   const tech = EX.pathway === 'visual'
     ? `<table class="data"><thead><tr><th>Class</th><th class="r">Forest score</th><th class="r">Soft share</th></tr></thead><tbody>${CLS.map((c, i) => `<tr><td>${cname(c)}</td><td class="r num">${f3(res.scores[i])}</td><td class="r num">${f3(res.soft[i])}</td></tr>`).join('')}</tbody></table>
-       <table class="data" style="margin-top:1.2rem"><thead><tr><th>Saved measurement</th><th class="r">Value</th></tr></thead><tbody>${Object.entries(res.features).map(([k, v]) => `<tr><td>${esc(FEATURES[k] || k)}</td><td class="r num">${v === null ? 'missing' : f3(v)}</td></tr>`).join('')}</tbody></table>`
+       <table class="data" style="margin-top:1.2rem"><thead><tr><th>${EX.mode === 'dataset' ? 'Saved measurement' : 'Measured from your photo'}</th><th class="r">Value</th></tr></thead><tbody>${Object.entries(res.features).map(([k, v]) => `<tr><td>${esc(FEATURES[k] || k)}</td><td class="r num">${v === null ? 'missing' : f3(v)}</td></tr>`).join('')}</tbody></table>`
     : `<table class="data"><thead><tr><th>Class</th><th class="r">Raw score</th><th class="r">Soft share</th></tr></thead><tbody>${CLS.map((c, i) => `<tr><td>${cname(c)}</td><td class="r num">${f3(res.raw_scores[i])}</td><td class="r num">${f3(res.soft[i])}</td></tr>`).join('')}</tbody></table>
        <p class="note">Raw scores are not probabilities; the highest one wins.</p>`;
   el.innerHTML = `
@@ -398,8 +397,8 @@ function renderOut() {
 
 const SCHEMAS = {
   visual: {
-    input: ['One of our photos', 'Measured once, before any modelling.'],
-    rep: ['12 visual measurements', 'Share of the image covered by trees, other vegetation, open sky, street, sidewalk, buildings, vehicles, street furniture, shade structures and water, plus blue-sky and ground-shadow scores.'],
+    input: ['Our photos or yours', 'Ours were measured once, before any modelling; yours is measured when you run the models.'],
+    rep: ['12 visual measurements', 'A segmentation network (UperNet-ConvNeXt, trained on ADE20K) labels every pixel. The measurements are the share of the image covered by trees, other vegetation, open sky, street, sidewalk, buildings, vehicles, street furniture, shade structures and water, plus blue-sky and ground-shadow scores.'],
     hard: ['Balanced random forest', 'Missing values filled with the median. 300 decision trees, with rare classes weighted up, vote on one class.'],
     credit: 'Approach by our classmate Mohammad Hassan, from his Phase 2b competition entry.',
     soft: ['Soft visual Ridge', 'Median fill and standardisation, then a linear ridge regression (α = 30) that outputs three shares.'],
@@ -410,7 +409,7 @@ const SCHEMAS = {
     rep: ['Frozen ResNet50 features', 'An image network pretrained on ImageNet and not retrained here. Its features are pooled in top, middle and bottom bands, plus simple colour and brightness summaries.'],
     hard: ['Distilled ResNet50 head', 'A cosine-kernel ridge on the layout, texture and colour features. It learned from hard labels, vote shares and the forest’s answers (35 / 32.5 / 32.5%); the forest is only used during training.'],
     soft: ['Soft spatial Ridge', 'Standardisation, then a linear ridge regression (α = 1) on the layout and texture features.'],
-    training: 'Both models were fitted on the same 360 photos (train + validation). Because they need only pixels, they can also read uploaded photos.',
+    training: 'Both models were fitted on the same 360 photos (train + validation).',
   },
 };
 
@@ -463,11 +462,15 @@ async function run() {
   try {
     const body = new FormData();
     body.append('file', EX.upload.file);
-    const r = await fetch('api/predict', { method: 'POST', body });
+    const visual = EX.pathway === 'visual';
+    const r = await fetch(visual ? 'api/predict/measure' : 'api/predict', { method: 'POST', body });
     const data = await r.json().catch(() => ({}));
     if (token !== EX.token) return;
     if (!r.ok) throw new Error(data.detail || `The model server returned ${r.status}.`);
-    EX.result = { label: data.label, raw_scores: CLS.map((c) => data.raw_scores[c]), soft: CLS.map((c) => data.soft_distribution[c]) };
+    const soft = CLS.map((c) => data.soft_distribution[c]);
+    EX.result = visual
+      ? { label: data.label, scores: CLS.map((c) => data.class_scores[c]), soft, features: data.measurements }
+      : { label: data.label, raw_scores: CLS.map((c) => data.raw_scores[c]), soft };
     EX.resultKey = key;
   } catch (err) {
     if (token !== EX.token) return;
@@ -649,7 +652,6 @@ document.addEventListener('click', (e) => {
   if (t.dataset.mode) {
     if (EX.mode === t.dataset.mode) return;
     EX.mode = t.dataset.mode;
-    if (EX.mode === 'upload') EX.pathway = 'image';
     invalidate();
     document.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === EX.mode)));
     renderInput(); renderControls(); renderOut(); renderSchemas();
