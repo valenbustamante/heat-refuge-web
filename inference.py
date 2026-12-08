@@ -1,12 +1,15 @@
-"""Prediction code for the Heat Refuge Lab web app (inference only, no training).
+"""Prediction code for the Heat Refuge Project web app (inference only, no training).
 
-Two pathways, each with a hard-label model (one class) and a separately trained
-soft-label model (estimated share of five raters choosing each class):
+Two pathways, each with its own hard-label model (one class):
 
-* photo         any photo → frozen ResNet50 → Distilled ResNet50 + Soft spatial Ridge
-* measurements  12 visual fractions → Balanced random forest + Soft visual Ridge
+* photo         any photo → frozen ResNet50 → Distilled ResNet50
+* measurements  12 visual fractions → Balanced random forest
                 For an uploaded photo, UperNet-ConvNeXt segmentation measures the
                 12 fractions first (photo → Segmenter → measurements pathway).
+
+The soft label (estimated share of five raters choosing each class) always comes
+from one separately trained model, Soft visual Ridge on the 12 measurements, so
+the same photo gets the same split in both pathways.
 
 The models in models/ were trained with the heat-refuge-model repository
 (heat_refuge/train_*.py). This file mirrors its encoder, its segmentation
@@ -168,7 +171,6 @@ class HeatRefugePredictor:
         self.forest = joblib.load(models_dir / 'balanced_rf.joblib')
         self.soft_visual = joblib.load(models_dir / 'soft_visual.joblib')
         self.distilled = joblib.load(models_dir / 'resnet_distilled.joblib')
-        self.soft_spatial = joblib.load(models_dir / 'soft_spatial.joblib')
         self._encoder = None
         self._segmenter = None
 
@@ -184,24 +186,28 @@ class HeatRefugePredictor:
             self._segmenter = Segmenter()
         return self._segmenter
 
+    def split(self, values):
+        """Dict of the 12 visual fractions → Soft visual Ridge distribution, shared by both pathways."""
+        frame = pd.DataFrame([values]).reindex(columns=VISUAL_FEATURES).astype(float)
+        return _normalise(self.soft_visual['pipeline'].predict(frame[self.soft_visual['features']]))[0]
+
     def from_photo(self, image):
-        """One PIL image → Distilled ResNet50 label (raw ridge scores) + soft spatial distribution."""
+        """One PIL image → Distilled ResNet50 label (raw ridge scores) + the shared soft visual split,
+        computed from the photo's measured fractions."""
         blocks = self.encoder.encode(image)
         head = self.distilled
         sim = (_stack_views(blocks, head['views']) @ head['ref'].T).clip(-1, 1)
         k = sim if head['kernel'] == 'cosine' else np.exp(-3 * (1 - sim))
         raw = (k @ head['coef'] + head['intercept'])[0]
-        soft_head = self.soft_spatial
-        soft = _normalise(soft_head['ridge'].predict(
-            soft_head['scaler'].transform(_stack_views(blocks, soft_head['views']))))[0]
-        return _result(LABELS[int(raw.argmax())], soft, 'raw_scores', raw)
+        values = self.segmenter.measure(image)
+        return {'measurements': {k: None if math.isnan(v) else v for k, v in values.items()},
+                **_result(LABELS[int(raw.argmax())], self.split(values), 'raw_scores', raw)}
 
     def from_measurements(self, values):
         """Dict of the 12 visual fractions (missing ones are imputed) → forest label + soft visual distribution."""
         frame = pd.DataFrame([values]).reindex(columns=VISUAL_FEATURES).astype(float)
         proba = self.forest.predict_proba(frame)[0]
-        soft = _normalise(self.soft_visual['pipeline'].predict(frame[self.soft_visual['features']]))[0]
-        return _result(LABELS[int(proba.argmax())], soft, 'class_scores', proba)
+        return _result(LABELS[int(proba.argmax())], self.split(values), 'class_scores', proba)
 
     def measure_photo(self, image):
         """One PIL image → its 12 measurements (NaN as None) + forest label + soft visual distribution."""

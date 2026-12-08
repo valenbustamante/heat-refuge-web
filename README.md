@@ -2,7 +2,7 @@
 
 **ARI 410/510 Machine Learning** · Suleman Saddet, David Vargas, Valentina Bustamante
 
-**Live app:** _add the Cloud Run URL here after deployment_
+**Live app:** <https://heat-refuge-lab-971780511727.us-central1.run.app>
 
 Data, models and training code: [heat-refuge-model](https://github.com/valenbustamante/heat-refuge-model), with the
 [dataset card](https://github.com/valenbustamante/heat-refuge-model/blob/main/DATASET_CARD.md), the
@@ -69,12 +69,16 @@ Then open <http://localhost:8080>.
 ### Deploy (Google Cloud Run)
 
 ```bash
-gcloud run deploy heat-refuge-lab --source . --region us-central1 \
-  --memory 4Gi --cpu 1 --min-instances 0 --max-instances 2 --allow-unauthenticated
+gcloud auth login
+gcloud config set project <your-project-id>   # billing must be enabled
+./deploy.sh
 ```
 
-Cloud Run builds the `Dockerfile`, which bakes in the ResNet50 and segmentation
-weights. Segmenting one photo peaks at about 3.3 GiB of RAM, hence 4 GiB. With
+`deploy.sh` enables the needed APIs, prepares Artifact Registry and the build
+permissions, deploys, and prints the live URL. Running it again ships a new
+revision. Docker is not needed locally. Cloud Run builds the `Dockerfile`, which
+bakes in the ResNet50 and segmentation weights. Segmenting one photo peaks at
+about 3.3 GiB of RAM, hence 4 GiB. With
 `--min-instances 0`, nothing runs while nobody is using the app. No API keys or
 secrets are needed.
 
@@ -82,7 +86,7 @@ secrets are needed.
 
 | Endpoint | Input | Models |
 | --- | --- | --- |
-| `POST /api/predict` | multipart field `file`: a JPG, PNG or WebP photo (≤ 15 MB) | Distilled ResNet50 + Soft spatial Ridge |
+| `POST /api/predict` | multipart field `file`: a JPG, PNG or WebP photo (≤ 15 MB) | Distilled ResNet50 (class) + segmentation → Soft visual Ridge (split) |
 | `POST /api/predict/measure` | same upload as `/api/predict` | UperNet-ConvNeXt segmentation → 12 visual fractions → Balanced random forest + Soft visual Ridge |
 | `POST /api/predict/measurements` | JSON with any of the 12 visual fractions (0–1) | Balanced random forest + Soft visual Ridge |
 | `GET /api/health` | — | — |
@@ -106,11 +110,12 @@ Example response for a photo:
 ```json
 {
   "pathway": "photo",
+  "measurements": {"frac_tree": 0.1174, "frac_open_sky": 0.1797, "frac_building": 0.5504, "...": "12 values"},
   "label": "Poor/Limited",
-  "soft_distribution": {"Poor/Limited": 0.2997, "Moderate": 0.5498, "Good/Excellent": 0.1505},
-  "expected_agreement": 0.2997,
-  "raw_scores": {"Poor/Limited": 0.5339, "Moderate": 0.4385, "Good/Excellent": 0.0276},
-  "elapsed_ms": 185
+  "soft_distribution": {"Poor/Limited": 0.6711, "Moderate": 0.2159, "Good/Excellent": 0.113},
+  "expected_agreement": 0.6711,
+  "raw_scores": {"Poor/Limited": 0.5304, "Moderate": 0.439, "Good/Excellent": 0.0306},
+  "elapsed_ms": 14050
 }
 ```
 
@@ -118,11 +123,13 @@ Example response for a photo:
 expected share of five raters per class. `expected_agreement` is that share for
 the predicted class, and it is the confidence score: 0.8 means about four in
 five people would agree with the label, and 0.3 means the photo is likely to
-divide people. The example above is the porch photo on The Study page. The hard
-model says Poor/Limited, but the soft model expects most raters to say Moderate.
-The real five raters split 2 · 2 · 1, so both outputs describe a contested
-scene. `raw_scores` (photo) and `class_scores` (measurements) are the hard
-model's own per-class scores.
+divide people. The example above is the porch photo on The Study page: both
+outputs say Poor/Limited, but the real five raters split 2 · 2 · 1, a reminder
+that the split is an estimate. `/api/predict` and `/api/predict/measure` return
+the same `soft_distribution` for the same photo; only `label` can differ.
+`raw_scores` (photo) and `class_scores` (measurements) are the class model's
+own per-class scores, and `measurements` are the 12 fractions measured from
+the photo.
 
 Bad input gets a clear message and an HTTP error code, never a crash. This
 covers no file, an empty file, a file that isn't an image, an unsupported
@@ -146,11 +153,17 @@ case.
 
 ### Speed
 
-On a laptop CPU, a photo takes about 0.1–0.2 s once the model is loaded. The
-first request after start-up also loads ResNet50 (a few seconds). Measurements
-take about 35–70 ms. Measuring an uploaded photo (`/api/predict/measure`)
-takes about 3.5 s, plus about 1.5 s to load the segmentation model on the
-first request; these requests run one at a time. Record the times measured on the deployed app here.
+Every uploaded photo is measured by the segmentation network, because both
+pathways use the measured fractions for the split. On a laptop CPU that takes
+about 3.5 s per photo, plus about 1.5 s to load the segmentation model on the
+first request. Measurement requests run one at a time to stay within memory.
+Predictions from the 12 values alone (`/api/predict/measurements`) take about
+35–70 ms.
+
+Measured on the deployed app (Cloud Run, 1 vCPU, 4 GiB): about 13–14 s per
+uploaded photo in either pathway, and about 45 s for the first upload after the
+app has been idle (start-up plus loading both networks). Example photos on the
+Experiment page are precomputed and show instantly.
 
 ## Documentation
 
@@ -161,23 +174,22 @@ flowchart LR
     A[Photo upload] --> B[Rotate, pad to 320x320]
     B --> C[Frozen ResNet50<br/>layout, texture, colour features]
     C --> D[Distilled ResNet50 head]
-    C --> E[Soft spatial Ridge]
     A --> S[UperNet-ConvNeXt<br/>segmentation, 576x576]
     S --> M
     M[12 visual fractions] --> F[Balanced random forest]
     M --> G[Soft visual Ridge]
     D --> H[One class]
     F --> H
-    E --> I[Expected split of opinions]
-    G --> I
+    G --> I[Expected split of opinions]
 ```
 
 - **Pixels pathway** (works for any photo). The photo goes through
   torchvision's ImageNet ResNet50, which is never retrained. Its features are
   pooled by top, middle and bottom bands, plus colour summaries. A distilled
   kernel ridge head picks one class. During training it learned from the hard
-  labels, the vote shares and the random forest's predictions. A separate
-  ridge regression estimates the split of opinions.
+  labels, the vote shares and the random forest's predictions. The split of
+  opinions comes from the same Soft visual Ridge as the Measurements pathway,
+  so the photo is also segmented (see below).
 - **Measurements pathway** (any photo, or values you supply). Twelve
   fractions describe how much of the image is tree canopy, vegetation, sky,
   street, sidewalk, buildings, vehicles, street furniture, shade structures and
@@ -188,11 +200,16 @@ flowchart LR
   `inference.py`). `sky_blue` and `ground_shadow` are null when too little sky
   or ground is visible; the forest fills them with the training median. A
   class-balanced random forest (300 trees) picks one class, and a ridge
-  regression estimates the split. On the 86 test photos that can still be
+  regression (Soft visual Ridge) estimates the split. On the 86 test photos that can still be
   downloaded, re-measured features give accuracy 0.756 and macro-F1 0.589,
   against 0.744 and 0.583 with the saved ones.
-- The two models in each pathway are trained separately. The split is not the
-  first model's confidence, so the two outputs can point to different classes.
+- **One split model.** Only the single class depends on the pathway. The
+  expected split always comes from Soft visual Ridge, the soft model with the
+  lowest test divergence (table below), so the same photo shows the same split
+  in both pathways. It is trained separately from the class models and is not
+  their confidence, so the class and the split can point to different classes.
+  Soft spatial Ridge (ResNet50 features) is kept in `models/` for reference
+  but is not used by the app.
 - **Example photos:** their predictions and ratings are precomputed in
   `static/data/site.json` by `heat_refuge/export_web.py` (model repository) with
   the same saved models. Uploads and API calls run live.

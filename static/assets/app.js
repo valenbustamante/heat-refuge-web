@@ -1,4 +1,4 @@
-/* Heat Refuge Lab — single-page exhibit. No framework, no build step.
+/* Heat Refuge Project — single-page exhibit. No framework, no build step.
    Every number comes from data/site.json, exported by web/build.py from the
    project's saved artifacts. Visitor ratings never leave the browser. */
 'use strict';
@@ -13,8 +13,8 @@ const PATHWAYS = {
     hint: 'Uses 12 measurements of the photo: how much tree, sky, street, shade and so on. They are saved for our photos; yours is measured first by a segmentation network, which takes a few seconds. Random forest approach by Mohammad Hassan.',
   },
   image: {
-    name: 'Pixels', hard: 'Distilled ResNet50', soft: 'Soft spatial Ridge',
-    hint: 'Looks at the photo itself through a pretrained ResNet50 network.',
+    name: 'Pixels', hard: 'Distilled ResNet50', soft: 'Soft visual Ridge',
+    hint: 'Picks the class by looking at the photo itself through a pretrained ResNet50 network. The split of opinions comes from the same model as Measurements, so it is identical in both options.',
   },
 };
 const FEATURES = {
@@ -408,8 +408,8 @@ const SCHEMAS = {
     input: ['Any photo', 'Padded to 320 × 320 so nothing is cropped.'],
     rep: ['Frozen ResNet50 features', 'An image network pretrained on ImageNet and not retrained here. Its features are pooled in top, middle and bottom bands, plus simple colour and brightness summaries.'],
     hard: ['Distilled ResNet50 head', 'A cosine-kernel ridge on the layout, texture and colour features. It learned from hard labels, vote shares and the forest’s answers (35 / 32.5 / 32.5%); the forest is only used during training.'],
-    soft: ['Soft spatial Ridge', 'Standardisation, then a linear ridge regression (α = 1) on the layout and texture features.'],
-    training: 'Both models were fitted on the same 360 photos (train + validation).',
+    soft: ['Soft visual Ridge', 'The same split model as Measurements, applied to the photo’s 12 measurements, so both options always show the same split.'],
+    training: 'Both models were fitted on the same 360 photos (train + validation). Only the single class differs between the two options.',
   },
 };
 
@@ -442,7 +442,7 @@ function renderSchemas() {
   if (!el) return;
   el.innerHTML = `<div class="block-head">
       <h2>The models behind each option</h2>
-      <p class="lead">Each option feeds one representation of the photo into two separately trained models: one gives a single class, the other a split of opinions.</p>
+      <p class="lead">Each option has its own model for the single class. The split of opinions always comes from the same model, Soft visual Ridge, so it does not change with the option.</p>
     </div>
     ${schemaHTML('visual')}${schemaHTML('image')}`;
 }
@@ -450,7 +450,8 @@ function renderSchemas() {
 async function run() {
   const key = exKey();
   if (EX.mode === 'dataset') {
-    EX.result = { ...byId[EX.id].pred[EX.pathway] };
+    // One split model for both options: always the saved Soft visual Ridge split.
+    EX.result = { ...byId[EX.id].pred[EX.pathway], soft: byId[EX.id].pred.visual.soft };
     EX.resultKey = key; EX.compare = false;
     renderOut();
     return;
@@ -564,7 +565,7 @@ function renderResults() {
         <div class="kicker">Predicting disagreement</div>
         <div class="big-stat">${pct(gain)}</div>
         <h2>closer to people’s real split than a fixed guess</h2>
-        <p class="lead">The soft models are compared with a baseline that gives every photo the same average split. Both beat it: they pick up part of what divides people.</p>
+        <p class="lead">The soft models are compared with a baseline that gives every photo the same average split. Both beat it: they pick up part of what divides people. The app uses the closer one, the measurements model, for every split it shows.</p>
       </div>
       <div>
         <div class="label">Distance from people’s real split · lower is better</div>
@@ -611,7 +612,7 @@ function renderFooter() {
   const all = [...D.photos, ...(D.heldout || [])];
   document.getElementById('footer').innerHTML = `<div class="foot">
       <div>
-        <p><strong>Heat Refuge Lab</strong> · ARI 410/510 Machine Learning<br>By Suleman Saddet, David Vargas and Valentina Bustamante.</p>
+        <p><strong>Heat Refuge Project</strong> · ARI 410/510 Machine Learning<br>By Suleman Saddet, David Vargas and Valentina Bustamante.</p>
         <p class="small">Balanced random forest approach by Mohammad Hassan. Perceived visual suitability, not measured temperature.</p>
       </div>
       <details class="more"><summary>Photo credits (${all.length})</summary>
@@ -628,7 +629,7 @@ function route() {
   document.querySelectorAll('.nav a').forEach((a) => {
     if (a.dataset.route === page) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
-  document.title = `${TITLES[page]} · Heat Refuge Lab`;
+  document.title = `${TITLES[page]} · Heat Refuge Project`;
   ROUTES[page]();
   window.scrollTo(0, 0);
 }
