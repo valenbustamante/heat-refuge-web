@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deploy Heat Refuge Lab to Google Cloud Run. Safe to run again; each run ships a new revision.
+# Deploy Heat Refuge Project to Google Cloud Run. Safe to run again; each run ships a new revision.
 #
 #   ./deploy.sh                         uses the active gcloud project
 #   PROJECT_ID=my-project ./deploy.sh   or pick one explicitly

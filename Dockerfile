@@ -1,4 +1,4 @@
-# Heat Refuge Lab: static site + prediction API in one container (CPU only).
+# Heat Refuge Project: static site + prediction API in one container (CPU only).
 #   docker build -t heat-refuge-lab . && docker run -p 8080:8080 heat-refuge-lab
 FROM python:3.11-slim
 

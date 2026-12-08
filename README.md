@@ -1,4 +1,4 @@
-# Heat Refuge Lab
+# Heat Refuge Project
 
 **ARI 410/510 Machine Learning** · Suleman Saddet, David Vargas, Valentina Bustamante
 
@@ -14,7 +14,7 @@ Data, models and training code: [heat-refuge-model](https://github.com/valenbust
 ## Introduction
 
 During heat waves, people look for places to cool down: a shaded plaza, a park
-under trees, a covered bench. Heat Refuge Lab asks how well a street-level photo
+under trees, a covered bench. Heat Refuge Project asks how well a street-level photo
 alone tells us whether a place *looks* like a good refuge from extreme heat.
 
 We collected 451 photos of streets, plazas and parks in 33 cities. Five people
@@ -40,7 +40,8 @@ Open the live app. It has three pages:
 1. **The Study:** rate a photo, see what the five people said, and see how
    their ratings become the two training targets.
 2. **Experiment:** pick one of 36 example photos or upload your own, choose
-   *Measurements* or *Pixels*, and press **Run the models**. For example photos,
+   *Measurements* or *Pixels*, and press **Run the models**. Both options give
+   their own single class but the same expected split. For example photos,
    **Compare with what people said** shows the real ratings.
 3. **Results:** agreement between raters, model scores and limitations.
 
@@ -54,7 +55,7 @@ uvicorn server:app --port 8000
 ```
 
 Then open <http://localhost:8000>. The first photo prediction downloads the
-ResNet50 weights (~100 MB) once, and the first *Measurements* run on an upload
+ResNet50 weights (~100 MB) once, and the first upload (in either option)
 downloads the UperNet-ConvNeXt segmentation weights (~330 MB) once.
 
 With Docker:
@@ -77,10 +78,18 @@ gcloud config set project <your-project-id>   # billing must be enabled
 `deploy.sh` enables the needed APIs, prepares Artifact Registry and the build
 permissions, deploys, and prints the live URL. Running it again ships a new
 revision. Docker is not needed locally. Cloud Run builds the `Dockerfile`, which
-bakes in the ResNet50 and segmentation weights. Segmenting one photo peaks at
-about 3.3 GiB of RAM, hence 4 GiB. With
-`--min-instances 0`, nothing runs while nobody is using the app. No API keys or
-secrets are needed.
+bakes in the ResNet50 and segmentation weights. The service runs with 1 vCPU and
+4 GiB of RAM, because segmenting one photo peaks at about 3.3 GiB; segmentations
+run one at a time, and Cloud Run adds instances (up to 3) when more than 4
+requests arrive at once. With `--min-instances 0`, nothing runs while nobody is
+using the app. No API keys or secrets are needed.
+
+The page, script, style and data files are sent with `Cache-Control: no-cache`,
+so browsers pick up a new deployment on the next visit; photos are cached for a
+day.
+
+The live app runs in the Google Cloud project `website-heat` (region
+`us-central1`) as the Cloud Run service `heat-refuge-lab`.
 
 ### API
 
@@ -212,7 +221,8 @@ flowchart LR
   but is not used by the app.
 - **Example photos:** their predictions and ratings are precomputed in
   `static/data/site.json` by `heat_refuge/export_web.py` (model repository) with
-  the same saved models. Uploads and API calls run live.
+  the same saved models. The page shows the saved Soft visual Ridge split in
+  both options. Uploads and API calls run live.
 - **Frameworks:** FastAPI + Uvicorn (server), PyTorch / torchvision (ResNet50),
   Hugging Face Transformers (segmentation),
   scikit-learn (forest, ridge models), plain HTML/CSS/JavaScript (interface).
@@ -229,7 +239,7 @@ flowchart LR
 | --- | ---: |
 | Same average split for every photo (baseline) | 0.149 |
 | Soft visual Ridge | **0.114** |
-| Soft spatial Ridge | 0.127 |
+| Soft spatial Ridge (not used by the app) | 0.127 |
 
 ### Choosing the approach
 
@@ -252,12 +262,15 @@ The full leaderboard and comparison are in the
 ### Files
 
 ```
-server.py         FastAPI app: static site + /api endpoints, input validation
-inference.py      ResNet50 encoder and the prediction code for both pathways
-models/           the four trained models (from heat-refuge-model)
+server.py         FastAPI app: static site + /api endpoints, input validation, caching
+inference.py      ResNet50 encoder, segmentation (12 measurements) and the
+                  prediction code for both pathways
+models/           the trained models (from heat-refuge-model); soft_spatial.joblib
+                  is kept for reference and not loaded
 static/           the website: index.html, assets/app.js, assets/site.css,
                   data/site.json (example data), photos/ (resized example photos)
 Dockerfile        container for Cloud Run or any Docker host
+deploy.sh         one-command deploy to Google Cloud Run
 requirements.txt  pinned Python packages
 ```
 
@@ -272,8 +285,9 @@ requirements.txt  pinned Python packages
   Phase 2b competition entry), used as the measurements model and as the
   teacher for the distilled ResNet50 head.
 - **Annotators:** everyone who rated photos in Label Studio.
-- **Existing tools:** torchvision's pretrained ResNet50, scikit-learn, PyTorch,
-  FastAPI; photos from Wikimedia Commons, KartaView and Panoramax contributors
+- **Existing tools:** torchvision's pretrained ResNet50, UperNet-ConvNeXt
+  (ADE20K, via Hugging Face Transformers), scikit-learn, PyTorch, FastAPI,
+  Google Cloud Run; photos from Wikimedia Commons, KartaView and Panoramax contributors
   (credited per photo in the app footer).
 - Parts of the code and documentation were written with the help of AI coding
   assistants and reviewed by the team.
@@ -298,9 +312,13 @@ requirements.txt  pinned Python packages
   photo is out of scope.
 - **Uploads have no human reference.** Nobody has rated your photo, so the
   output is the models' estimate only.
-- **Measurements need the 12 fractions.** They exist for the dataset photos; the
-  tool that computed them is not part of this system, so uploads use the pixels
-  pathway.
+- **Uploads are measured automatically, not by hand.** Dataset photos use their
+  saved 12 fractions; uploads are measured by the segmentation network, whose
+  values can differ a little from the saved ones (test accuracy 0.756 vs 0.744,
+  see above). Segmentation errors carry
+  into both the forest's class and the split.
+- **Uploads are slow on the live app.** Every upload is segmented, which takes
+  about 13–14 s on its single CPU, and about 45 s after the app has been idle.
 
 ## Licences
 
