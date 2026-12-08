@@ -1,4 +1,4 @@
-"""Heat Refuge Lab web server: the static site plus a small prediction API.
+"""Heat Refuge Project web server: the static site plus a small prediction API.
 
     uvicorn server:app --port 8000
 
@@ -30,7 +30,7 @@ MAX_BYTES = 15 * 1024 * 1024
 MAX_PIXELS = 40_000_000
 
 log = logging.getLogger('heat-refuge-lab')
-app = FastAPI(title='Heat Refuge Lab API', version='1.0', docs_url='/api/docs', redoc_url=None)
+app = FastAPI(title='Heat Refuge Project API', version='1.0', docs_url='/api/docs', redoc_url=None)
 torch.set_num_threads(int(os.environ.get('TORCH_THREADS', '2')))
 Image.MAX_IMAGE_PIXELS = MAX_PIXELS
 _predictor = None
@@ -79,11 +79,13 @@ def read_photo(file):
 
 @app.post('/api/predict')
 def predict_photo(file: UploadFile = File(None)):
-    """Predict from a street-level photo (Distilled ResNet50 + Soft spatial Ridge)."""
+    """Predict from a street-level photo: Distilled ResNet50 picks the class; the split comes from
+    Soft visual Ridge on the photo's measured fractions (the same split as /api/predict/measure)."""
     image = read_photo(file)
     start = time.perf_counter()
     try:
-        result = predictor().from_photo(image)
+        with _seg_lock:  # this pathway segments the photo too
+            result = predictor().from_photo(image)
     except Exception:
         log.exception('Photo prediction failed')
         raise HTTPException(500, 'The model could not process this photo. Please try another one.')
@@ -125,6 +127,18 @@ def predict_measurements(values: dict = Body(..., examples=[{'frac_tree': 0.31, 
     return {'pathway': 'measurements', **result,
             'imputed': [n for n in VISUAL_FEATURES if n not in clean],
             'elapsed_ms': round((time.perf_counter() - start) * 1000)}
+
+
+@app.middleware('http')
+async def revalidate_site_files(request, call_next):
+    """Browsers must check for a newer page, script, style or data file on every visit (a cheap
+    304 when unchanged), so a redeploy shows up at once. Photos never change and may be cached."""
+    response = await call_next(request)
+    if not request.url.path.startswith(('/api/', '/photos/')):
+        response.headers['Cache-Control'] = 'no-cache'
+    elif request.url.path.startswith('/photos/'):
+        response.headers['Cache-Control'] = 'public, max-age=86400'
+    return response
 
 
 # Mounted last so /api/* takes precedence. html=True serves index.html at "/".
